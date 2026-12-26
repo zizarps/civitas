@@ -3,7 +3,7 @@
  "info": {
   "title": "CIVITAS API",
   "description": "Municipal public safety and community operations management.",
-  "version": "0.1.0"
+  "version": "0.2.0"
  },
  "paths": {
   "/api/v1/meta": {
@@ -2067,6 +2067,1059 @@
     }
    }
   },
+  "/api/v1/community/summary": {
+   "get": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Community Summary",
+    "operationId": "community_summary",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CommunitySummary"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/community/departments": {
+   "get": {
+    "tags": [
+     "community"
+    ],
+    "summary": "List Departments",
+    "operationId": "list_departments",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DepartmentOut"
+         },
+         "type": "array",
+         "title": "Response List Departments"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Create Department",
+    "operationId": "create_department",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DepartmentCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DepartmentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/community/departments/{department_id}": {
+   "patch": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Update Department",
+    "operationId": "update_department",
+    "parameters": [
+     {
+      "name": "department_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Department Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DepartmentUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DepartmentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/community/organizations": {
+   "get": {
+    "tags": [
+     "community"
+    ],
+    "summary": "List Community Organizations",
+    "operationId": "list_community_organizations",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CommunityOrganizationOut"
+         },
+         "type": "array",
+         "title": "Response List Community Organizations"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Create Community Organization",
+    "operationId": "create_community_organization",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommunityOrganizationInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CommunityOrganizationOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/community/organizations/{item_id}": {
+   "put": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Update Community Organization",
+    "operationId": "update_community_organization",
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommunityOrganizationInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CommunityOrganizationOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/community/requests": {
+   "get": {
+    "tags": [
+     "community"
+    ],
+    "summary": "List Requests",
+    "operationId": "list_requests",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/RequestStatus"
+         }
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/RequestKind"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     },
+     {
+      "name": "topic",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/InfrastructureTopic"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Topic"
+      }
+     },
+     {
+      "name": "sector_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Sector Id"
+      }
+     },
+     {
+      "name": "department_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Department Id"
+      }
+     },
+     {
+      "name": "open_only",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Open Only"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 10000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 25,
+       "title": "Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_RequestOut_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Create Request",
+    "operationId": "create_request",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RequestInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequestDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/community/requests/{request_id}": {
+   "get": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Get Request",
+    "operationId": "get_request",
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Request Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequestDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Update Request",
+    "operationId": "update_request",
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Request Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RequestUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequestDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/community/requests/{request_id}/status": {
+   "post": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Change Request Status",
+    "operationId": "change_request_status",
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Request Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RequestStatusChange"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequestDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/community/requests/{request_id}/notes": {
+   "post": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Add Request Note",
+    "operationId": "add_request_note",
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Request Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RequestNote"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequestDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/community/requests/{request_id}/satisfaction": {
+   "put": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Rate Request",
+    "description": "The answer to an optional survey, entered by whoever contacted the neighbour.",
+    "operationId": "rate_request",
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Request Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SatisfactionInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequestDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/community/recurring": {
+   "get": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Recurring Problems",
+    "description": "Infrastructure problems reported several times in the same sector.",
+    "operationId": "recurring_problems",
+    "parameters": [
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 365,
+       "minimum": 7,
+       "default": 90,
+       "title": "Days"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/RecurringProblem"
+         },
+         "title": "Response Recurring Problems"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/community/meetings": {
+   "get": {
+    "tags": [
+     "community"
+    ],
+    "summary": "List Meetings",
+    "operationId": "list_meetings",
+    "parameters": [
+     {
+      "name": "when",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "upcoming",
+        "past"
+       ],
+       "type": "string",
+       "default": "upcoming",
+       "title": "When"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/MeetingOut"
+         },
+         "title": "Response List Meetings"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Create Meeting",
+    "operationId": "create_meeting",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MeetingInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeetingOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/community/meetings/{meeting_id}": {
+   "put": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Update Meeting",
+    "operationId": "update_meeting",
+    "parameters": [
+     {
+      "name": "meeting_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Meeting Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MeetingInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeetingOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/community/commitments": {
+   "get": {
+    "tags": [
+     "community"
+    ],
+    "summary": "List Commitments",
+    "operationId": "list_commitments",
+    "parameters": [
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "pending",
+        "completed"
+       ],
+       "type": "string",
+       "default": "pending",
+       "title": "State"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/CommitmentOut"
+         },
+         "title": "Response List Commitments"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Create Commitment",
+    "operationId": "create_commitment",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommitmentCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CommitmentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/community/commitments/{commitment_id}": {
+   "patch": {
+    "tags": [
+     "community"
+    ],
+    "summary": "Update Commitment",
+    "operationId": "update_commitment",
+    "parameters": [
+     {
+      "name": "commitment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Commitment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommitmentUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CommitmentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/geo/sectors": {
    "get": {
     "tags": [
@@ -2081,6 +3134,36 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/FeatureCollection"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/geo/base-map": {
+   "get": {
+    "tags": [
+     "geo"
+    ],
+    "summary": "Base Map",
+    "description": "Streets and landscape of an invented town. Null where the real cartography applies.",
+    "operationId": "base_map",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/FeatureCollection"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Base Map"
         }
        }
       }
@@ -3324,6 +4407,353 @@
     "type": "object",
     "title": "CategoryUpdate"
    },
+   "CommitmentCreate": {
+    "properties": {
+     "description": {
+      "type": "string",
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Description"
+     },
+     "due_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Due On"
+     },
+     "department_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Department Id"
+     },
+     "meeting_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Meeting Id"
+     },
+     "request_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Request Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "description",
+     "due_on",
+     "department_id"
+    ],
+    "title": "CommitmentCreate"
+   },
+   "CommitmentOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "due_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Due On"
+     },
+     "department": {
+      "$ref": "#/components/schemas/Ref"
+     },
+     "meeting": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MeetingRef"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "request": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RequestRef"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "completed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Completed At"
+     },
+     "completion_note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Completion Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "description",
+     "due_on",
+     "department",
+     "meeting",
+     "request",
+     "completed_at",
+     "completion_note"
+    ],
+    "title": "CommitmentOut"
+   },
+   "CommitmentUpdate": {
+    "properties": {
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 4000,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "due_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due On"
+     },
+     "department_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Department Id"
+     },
+     "completed": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Completed"
+     },
+     "completion_note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 4000,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Completion Note"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "CommitmentUpdate"
+   },
+   "CommunityOrganizationInput": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/OrganizationKind"
+     },
+     "sector_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sector Id"
+     },
+     "contact": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 160,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Contact"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "kind"
+    ],
+    "title": "CommunityOrganizationInput"
+   },
+   "CommunityOrganizationOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/OrganizationKind"
+     },
+     "sector": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Ref"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "contact": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Contact"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "sector",
+     "contact",
+     "is_active"
+    ],
+    "title": "CommunityOrganizationOut"
+   },
+   "CommunitySummary": {
+    "properties": {
+     "open_requests": {
+      "type": "integer",
+      "title": "Open Requests"
+     },
+     "unreferred_requests": {
+      "type": "integer",
+      "title": "Unreferred Requests"
+     },
+     "pending_commitments": {
+      "type": "integer",
+      "title": "Pending Commitments"
+     },
+     "overdue_commitments": {
+      "type": "integer",
+      "title": "Overdue Commitments"
+     },
+     "upcoming_meetings": {
+      "type": "integer",
+      "title": "Upcoming Meetings"
+     },
+     "satisfaction": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Satisfaction"
+     },
+     "satisfaction_answers": {
+      "type": "integer",
+      "title": "Satisfaction Answers"
+     }
+    },
+    "type": "object",
+    "required": [
+     "open_requests",
+     "unreferred_requests",
+     "pending_commitments",
+     "overdue_commitments",
+     "upcoming_meetings",
+     "satisfaction",
+     "satisfaction_answers"
+    ],
+    "title": "CommunitySummary"
+   },
    "DayCount": {
     "properties": {
      "day": {
@@ -3365,6 +4795,77 @@
      "role"
     ],
     "title": "DemoAccount"
+   },
+   "DepartmentCreate": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Name"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "DepartmentCreate"
+   },
+   "DepartmentOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "is_active"
+    ],
+    "title": "DepartmentOut"
+   },
+   "DepartmentUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 160,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "is_active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Active"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "DepartmentUpdate"
    },
    "Feature": {
     "properties": {
@@ -4068,6 +5569,19 @@
     ],
     "title": "IncidentUpdate"
    },
+   "InfrastructureTopic": {
+    "type": "string",
+    "enum": [
+     "lighting",
+     "roads",
+     "signage",
+     "green_areas",
+     "water",
+     "waste",
+     "other"
+    ],
+    "title": "InfrastructureTopic"
+   },
    "LogCreate": {
     "properties": {
      "kind": {
@@ -4236,6 +5750,206 @@
     ],
     "title": "Me"
    },
+   "MeetingInput": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/MeetingKind"
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Title"
+     },
+     "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts At"
+     },
+     "place": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Place"
+     },
+     "sector_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sector Id"
+     },
+     "community_organization_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Community Organization Id"
+     },
+     "attendance": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 100000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Attendance"
+     },
+     "minutes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 4000,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes"
+     },
+     "is_cancelled": {
+      "type": "boolean",
+      "title": "Is Cancelled",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind",
+     "title",
+     "starts_at",
+     "place"
+    ],
+    "title": "MeetingInput"
+   },
+   "MeetingKind": {
+    "type": "string",
+    "enum": [
+     "meeting",
+     "activity"
+    ],
+    "title": "MeetingKind"
+   },
+   "MeetingOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/MeetingKind"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts At"
+     },
+     "place": {
+      "type": "string",
+      "title": "Place"
+     },
+     "sector": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Ref"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "community_organization": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Ref"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "attendance": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Attendance"
+     },
+     "minutes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes"
+     },
+     "is_cancelled": {
+      "type": "boolean",
+      "title": "Is Cancelled"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "title",
+     "starts_at",
+     "place",
+     "sector",
+     "community_organization",
+     "attendance",
+     "minutes",
+     "is_cancelled"
+    ],
+    "title": "MeetingOut"
+   },
+   "MeetingRef": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title"
+    ],
+    "title": "MeetingRef"
+   },
    "Meta": {
     "properties": {
      "version": {
@@ -4393,6 +6107,17 @@
     ],
     "title": "NotificationOut"
    },
+   "OrganizationKind": {
+    "type": "string",
+    "enum": [
+     "neighborhood_council",
+     "safety_committee",
+     "seniors_club",
+     "sports_club",
+     "other"
+    ],
+    "title": "OrganizationKind"
+   },
    "OrganizationOut": {
     "properties": {
      "id": {
@@ -4549,6 +6274,37 @@
     ],
     "title": "Page[IncidentListItem]"
    },
+   "Page_RequestOut_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/RequestOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "size": {
+      "type": "integer",
+      "title": "Size"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "size"
+    ],
+    "title": "Page[RequestOut]"
+   },
    "PasswordChange": {
     "properties": {
      "current": {
@@ -4645,6 +6401,45 @@
     ],
     "title": "Reassignment"
    },
+   "RecurringProblem": {
+    "properties": {
+     "topic": {
+      "$ref": "#/components/schemas/InfrastructureTopic"
+     },
+     "sector": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Ref"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "open": {
+      "type": "integer",
+      "title": "Open"
+     },
+     "last_reported_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Reported At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "topic",
+     "sector",
+     "total",
+     "open",
+     "last_reported_at"
+    ],
+    "title": "RecurringProblem"
+   },
    "Ref": {
     "properties": {
      "id": {
@@ -4663,6 +6458,644 @@
      "name"
     ],
     "title": "Ref"
+   },
+   "RequestDetail": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/RequestKind"
+     },
+     "topic": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/InfrastructureTopic"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "subject": {
+      "type": "string",
+      "title": "Subject"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "sector": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Ref"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "community_organization": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Ref"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "department": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Ref"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "status": {
+      "$ref": "#/components/schemas/RequestStatus"
+     },
+     "satisfaction": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Satisfaction"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "closed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closed At"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "contact": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Contact"
+     },
+     "resolution": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resolution"
+     },
+     "allowed_statuses": {
+      "items": {
+       "$ref": "#/components/schemas/RequestStatus"
+      },
+      "type": "array",
+      "title": "Allowed Statuses"
+     },
+     "timeline": {
+      "items": {
+       "$ref": "#/components/schemas/RequestEventOut"
+      },
+      "type": "array",
+      "title": "Timeline"
+     },
+     "commitments": {
+      "items": {
+       "$ref": "#/components/schemas/CommitmentOut"
+      },
+      "type": "array",
+      "title": "Commitments"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "code",
+     "kind",
+     "topic",
+     "subject",
+     "address",
+     "sector",
+     "community_organization",
+     "department",
+     "status",
+     "satisfaction",
+     "created_at",
+     "updated_at",
+     "closed_at",
+     "version",
+     "description",
+     "contact",
+     "resolution",
+     "allowed_statuses",
+     "timeline",
+     "commitments"
+    ],
+    "title": "RequestDetail"
+   },
+   "RequestEventOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "actor_name": {
+      "type": "string",
+      "title": "Actor Name"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "details": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Details"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "actor_name",
+     "kind",
+     "message",
+     "details",
+     "created_at"
+    ],
+    "title": "RequestEventOut"
+   },
+   "RequestInput": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/RequestKind"
+     },
+     "topic": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/InfrastructureTopic"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "subject": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Subject"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Description"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 160,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "contact": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 160,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Contact"
+     },
+     "sector_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sector Id"
+     },
+     "community_organization_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Community Organization Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind",
+     "subject",
+     "description"
+    ],
+    "title": "RequestInput"
+   },
+   "RequestKind": {
+    "type": "string",
+    "enum": [
+     "assistance",
+     "neighborhood",
+     "infrastructure"
+    ],
+    "title": "RequestKind"
+   },
+   "RequestNote": {
+    "properties": {
+     "message": {
+      "type": "string",
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Message"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "message"
+    ],
+    "title": "RequestNote"
+   },
+   "RequestOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/RequestKind"
+     },
+     "topic": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/InfrastructureTopic"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "subject": {
+      "type": "string",
+      "title": "Subject"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "sector": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Ref"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "community_organization": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Ref"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "department": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Ref"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "status": {
+      "$ref": "#/components/schemas/RequestStatus"
+     },
+     "satisfaction": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Satisfaction"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "closed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closed At"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "code",
+     "kind",
+     "topic",
+     "subject",
+     "address",
+     "sector",
+     "community_organization",
+     "department",
+     "status",
+     "satisfaction",
+     "created_at",
+     "updated_at",
+     "closed_at",
+     "version"
+    ],
+    "title": "RequestOut"
+   },
+   "RequestRef": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "code"
+    ],
+    "title": "RequestRef"
+   },
+   "RequestStatus": {
+    "type": "string",
+    "enum": [
+     "received",
+     "referred",
+     "in_progress",
+     "resolved",
+     "rejected"
+    ],
+    "title": "RequestStatus"
+   },
+   "RequestStatusChange": {
+    "properties": {
+     "status": {
+      "$ref": "#/components/schemas/RequestStatus"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "department_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Department Id"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 4000,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "status",
+     "version"
+    ],
+    "title": "RequestStatusChange"
+   },
+   "RequestUpdate": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/RequestKind"
+     },
+     "topic": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/InfrastructureTopic"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "subject": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Subject"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Description"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 160,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "contact": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 160,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Contact"
+     },
+     "sector_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sector Id"
+     },
+     "community_organization_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Community Organization Id"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind",
+     "subject",
+     "description",
+     "version"
+    ],
+    "title": "RequestUpdate"
    },
    "ResourceCreate": {
     "properties": {
@@ -5096,6 +7529,27 @@
      "permissions"
     ],
     "title": "RoleOut"
+   },
+   "SatisfactionInput": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "score": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Score"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "version",
+     "score"
+    ],
+    "title": "SatisfactionInput"
    },
    "SearchResult": {
     "properties": {

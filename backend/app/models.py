@@ -2,6 +2,7 @@
 
 from app.core.db import Base
 from app.modules.audit import models as audit
+from app.modules.community import models as community
 from app.modules.dispatch import models as dispatch
 from app.modules.geo import models as geo
 from app.modules.identity import models as identity
@@ -13,6 +14,7 @@ from app.modules.shifts import models as shifts
 __all__ = [
     "Base",
     "audit",
+    "community",
     "dispatch",
     "geo",
     "identity",

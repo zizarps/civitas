@@ -21,6 +21,13 @@ READS = {
     "/resources": STAFFED,
     "/staff": STAFFED,
     "/shifts?date_from=2026-01-01T00:00:00Z&date_to=2026-01-08T00:00:00Z": STAFFED,
+    "/community/summary": STAFFED | {"auditor"},
+    "/community/requests": STAFFED | {"auditor"},
+    "/community/recurring": STAFFED | {"auditor"},
+    "/community/organizations": STAFFED | {"auditor"},
+    "/community/departments": STAFFED | {"auditor"},
+    "/community/meetings": STAFFED | {"auditor"},
+    "/community/commitments": STAFFED | {"auditor"},
     "/analytics/summary": MANAGERS | {"analyst", "auditor"},
     "/geo/density": STAFFED | {"analyst", "auditor"},
     "/users": {"municipal_admin", "security_director", "auditor"},
@@ -51,6 +58,8 @@ async def test_read_only_roles_cannot_write(town: Tenant, role: str):
         ("POST", "/resources", {}),
         ("POST", "/shifts", {}),
         ("POST", "/users", {}),
+        ("POST", "/community/departments", {"name": "x"}),
+        ("POST", "/community/meetings", {}),
         ("POST", "/incident-categories", {"name": "x"}),
     ]
     for method, url, body in attempts:

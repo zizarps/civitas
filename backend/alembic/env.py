@@ -11,7 +11,9 @@ EXTENSION_TABLES = {"spatial_ref_sys", "geography_columns", "geometry_columns"}
 
 
 def include_name(name: str | None, type_: str, _: object) -> bool:
-    return not (type_ == "table" and name in EXTENSION_TABLES)
+    # Spatial indexes are written by hand in the migrations, so models do not know them.
+    spatial = type_ == "index" and (name or "").startswith("gix_")
+    return not spatial and not (type_ == "table" and name in EXTENSION_TABLES)
 
 
 def run(connection: Connection) -> None:

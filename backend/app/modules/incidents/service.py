@@ -162,18 +162,19 @@ def check_version(incident: Incident, version: int) -> None:
         )
 
 
-async def _next_code(ctx: Context) -> str:
+async def next_number(ctx: Context, counter: type[Any]) -> tuple[int, int]:
+    """The current year and the next number in it, from a per-organization counter table."""
     timezone = await ctx.db.scalar(
         select(Organization.timezone).where(Organization.id == ctx.org_id)
     )
     year = utcnow().astimezone(ZoneInfo(timezone or "UTC")).year
-    statement = insert(IncidentCounter).values(organization_id=ctx.org_id, year=year, last=1)
+    statement = insert(counter).values(organization_id=ctx.org_id, year=year, last=1)
     number = await ctx.db.scalar(
         statement.on_conflict_do_update(
-            index_elements=["organization_id", "year"], set_={"last": IncidentCounter.last + 1}
-        ).returning(IncidentCounter.last)
+            index_elements=["organization_id", "year"], set_={"last": counter.last + 1}
+        ).returning(counter.last)
     )
-    return f"INC-{year}-{number:06d}"
+    return year, int(number)
 
 
 async def _sector_at(ctx: Context, point: Point) -> uuid.UUID | None:
@@ -199,6 +200,11 @@ async def _category(
         if subcategory.parent_id != category.id:
             raise AppError("invalid_subcategory", "La subcategoría no pertenece a la categoría.")
     return category
+
+
+async def _next_code(ctx: Context) -> str:
+    year, number = await next_number(ctx, IncidentCounter)
+    return f"INC-{year}-{number:06d}"
 
 
 async def create_incident(ctx: Context, body: IncidentCreate) -> Incident:

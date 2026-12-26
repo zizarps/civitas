@@ -18,6 +18,8 @@ class Permission(StrEnum):
     RESOURCES_MANAGE = "resources.manage"
     SHIFTS_READ = "shifts.read"
     SHIFTS_MANAGE = "shifts.manage"
+    COMMUNITY_READ = "community.read"
+    COMMUNITY_MANAGE = "community.manage"
     ANALYTICS_READ = "analytics.read"
     USERS_READ = "users.read"
     USERS_MANAGE = "users.manage"
@@ -40,6 +42,8 @@ _OPERATOR = {
     P.RESOURCES_READ,
     P.RESOURCES_LOG,
     P.SHIFTS_READ,
+    P.COMMUNITY_READ,
+    P.COMMUNITY_MANAGE,
 }
 _SUPERVISOR = _OPERATOR | {
     P.INCIDENTS_EXPORT,
@@ -72,5 +76,8 @@ DEFAULT_ROLES: dict[str, tuple[str, set[Permission]]] = {
         "Analista",
         {P.INCIDENTS_READ, P.INCIDENTS_EXPORT, P.ANALYTICS_READ},
     ),
-    "auditor": ("Auditor", {P.INCIDENTS_READ, P.ANALYTICS_READ, P.USERS_READ, P.AUDIT_READ}),
+    "auditor": (
+        "Auditor",
+        {P.INCIDENTS_READ, P.COMMUNITY_READ, P.ANALYTICS_READ, P.USERS_READ, P.AUDIT_READ},
+    ),
 }

@@ -15,6 +15,7 @@ from app.core.maintenance import owner_session
 from app.core.security import hash_password, new_token
 from app.demo.accounts import DEMO_ACCOUNTS, DEMO_PASSWORD
 from app.demo.city import LngLat, city
+from app.demo.community import seed_community
 from app.demo.data import (
     CATEGORIES,
     CLOSING_REASONS,
@@ -121,6 +122,7 @@ class _Seeder:
         await self._staff_and_shifts(resources, sectors, users.get("agent"))
         categories = await self._categories()
         await self._incidents(categories, resources)
+        await seed_community(self.db, self.org_id, self.town.slug, sectors, main=self.main)
 
     async def _users(self) -> dict[str, User]:
         users: dict[str, User] = {}

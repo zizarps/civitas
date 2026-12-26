@@ -19,6 +19,7 @@ from app.core.errors import TooManyRequests, register_error_handlers
 from app.demo.accounts import DEMO_ACCOUNTS, DEMO_PASSWORD
 from app.modules.analytics.router import router as analytics
 from app.modules.audit.router import router as audit
+from app.modules.community.router import router as community
 from app.modules.dispatch.router import router as dispatch
 from app.modules.geo.router import router as geo
 from app.modules.identity.router import router as identity
@@ -118,6 +119,7 @@ def create_app() -> FastAPI:
         dispatch,
         resources,
         shifts,
+        community,
         geo,
         analytics,
         notifications,
