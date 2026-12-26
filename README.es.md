@@ -1,0 +1,61 @@
+# CIVITAS
+
+Plataforma de código abierto para gestionar la seguridad pública municipal y las operaciones comunitarias, construida con FastAPI, React y PostGIS.
+
+[English version](README.md)
+
+![Centro de operaciones: cola, mapa con densidad histórica y actividad en vivo](docs/images/operations-density.png)
+
+Los equipos municipales de seguridad en Chile reciben llamadas, envían patrullas y planifican turnos. CIVITAS reúne ese trabajo: un operador registra un incidente, elige una unidad y la sigue en un mapa en vivo, y cada paso queda en el historial. La interfaz está en español. El código y la documentación técnica están en inglés.
+
+## Qué hace
+
+- **Centro de operaciones.** Cola por prioridad, mapa en vivo, alertas de incidentes que esperan demasiado y actividad reciente.
+- **Incidentes.** Registro sobre el mapa, filtros, búsqueda, observaciones, archivos, historial completo y exportación CSV.
+- **Despacho.** Unidades disponibles ordenadas por distancia. Siempre decide una persona.
+- **Mapa.** Sectores, unidades, lugares, densidad histórica, medición de distancias y búsqueda sobre los datos propios.
+- **Recursos.** Vehículos, motos y patrullas a pie, con estado, kilometraje y bitácora.
+- **Turnos.** Calendario semanal con dotación por turno. La propia base de datos rechaza los traslapes.
+- **Estadísticas.** Comparación entre periodos, medianas de tiempos de respuesta y carga por día y hora.
+- **Administración.** Cuentas, ocho roles, categorías, sesiones abiertas y auditoría.
+- **Notificaciones.** En vivo, con bandeja y preferencias por persona.
+
+No perfila personas, no reconoce rostros ni predice delitos de individuos. No se aceptarán contribuciones que agreguen esas funciones.
+
+## Probar la demostración
+
+Necesitas Docker con Compose.
+
+```sh
+git clone <url-del-repositorio> civitas
+cd civitas
+docker compose up --build
+```
+
+Abre <http://localhost:8080> y elige un rol en la página de ingreso. La ciudad, sus habitantes y sus incidentes son inventados, y un simulador hace de patrullas. Las calles del mapa base son cartografía real de OpenStreetMap; sus nombres se ocultan en la demostración.
+
+Antes de usarla con datos reales, lee la [guía de despliegue](docs/deployment.md) (en inglés).
+
+## Cómo está construida
+
+El diagrama está en el [README en inglés](README.md#how-it-is-built). Las decisiones principales:
+
+- Las municipalidades se separan dos veces: con filtros explícitos y con seguridad por filas en PostgreSQL.
+- Los permisos se verifican en el servidor. La interfaz solo oculta lo que fallaría.
+- Las sesiones viven en el servidor y se pueden revocar. El navegador guarda una cookie HttpOnly.
+- Los eventos salen después de confirmar la transacción y llevan identificadores, así que ninguna pantalla muestra un cambio que se revirtió.
+- La auditoría y el historial de incidentes solo admiten agregar registros.
+
+Más detalle en [ARCHITECTURE.md](docs/ARCHITECTURE.md). La API se documenta en `/api/docs` mientras está en marcha.
+
+## Desarrollo
+
+La guía para trabajar sin contenedores está en [docs/development.md](docs/development.md).
+
+## Estado
+
+Versión 0.1.0. El módulo comunitario, los informes PDF, el correo y la edición de sectores aún no están construidos: ver la [hoja de ruta](ROADMAP.md).
+
+[Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Cambios](CHANGELOG.md) · [Licencia MIT](LICENSE)
+
+Datos del mapa © colaboradores de OpenStreetMap, teselas de OpenFreeMap.

@@ -1,0 +1,73 @@
+# Architecture
+
+CIVITAS is a modular monolith: one API process, one database, one web application. The reasons are in [the decision records](adr).
+
+## Backend
+
+`backend/app/core` holds what every module shares: settings, sessions, tenancy, permissions, events, errors. Each folder in `backend/app/modules` owns its tables and rules.
+
+| Module | Owns |
+| --- | --- |
+| `identity` | Organizations, users, roles, sessions |
+| `incidents` | Incidents, categories, history, attachments |
+| `dispatch` | Assignments and their progress |
+| `resources` | Units and their logbook |
+| `shifts` | Staff and shifts |
+| `geo` | Sectors, places, density, search |
+| `operations` | Overview, alerts, activity |
+| `analytics` | Summaries over incidents |
+| `notifications` | Inbox and preferences |
+| `audit` | Append-only log |
+
+`backend/app/demo` contains the fictional data and the simulator. It calls the same services as the API, so it cannot bypass a rule.
+
+### A request
+
+1. The session cookie identifies the user, and the `Origin` header is checked on writes.
+2. The transaction sets `app.org_id`. Row-level security hides every other tenant from then on.
+3. The service checks the permission, locks what it will change and writes the change, the history and the audit entry in one transaction.
+4. After the commit, the events go to Redis. Each API process forwards them to the sockets whose user may see them.
+
+### Concurrency
+
+- Editing an incident requires the version that was read. A stale edit gets a conflict, not a silent overwrite.
+- Dispatch locks the incident and then the unit, always in that order.
+- A partial unique index allows one active assignment per unit, and an exclusion constraint refuses overlapping shifts. Both hold even if the code is wrong.
+
+### Known limit
+
+An event is lost if the process dies between the commit and the publish. Screens recover when they reconnect or refetch. A transactional outbox is on the roadmap.
+
+## Frontend
+
+`src/api` has the typed client generated from OpenAPI, the session and the socket. Server data lives in TanStack Query; Zustand only keeps preferences and toasts. An event marks queries as stale, and several events close together cause one refetch. Unit positions are the exception: they patch the cache directly.
+
+`src/map/MapView.tsx` wraps MapLibre. Priority marks, unit codes and labels are drawn on a canvas when needed, so the data layers need no font server and still work if the base map is down.
+
+Priority always has a shape as well as a colour: triangle, diamond, square, circle.
+
+## Data model
+
+```mermaid
+erDiagram
+  organizations ||--o{ users : has
+  organizations ||--o{ incidents : has
+  organizations ||--o{ audit_logs : has
+  roles ||--o{ users : grants
+  users ||--o{ user_sessions : opens
+  users ||--o{ notifications : receives
+  users |o--o| staff_members : "may be"
+  incident_categories |o--o{ incident_categories : contains
+  incident_categories ||--o{ incidents : classifies
+  sectors |o--o{ incidents : locates
+  incidents ||--o{ incident_events : records
+  incidents ||--o{ incident_attachments : keeps
+  incidents ||--o{ assignments : needs
+  resources ||--o{ assignments : attends
+  resources ||--o{ resource_logs : records
+  sectors |o--o{ resources : covers
+  staff_members ||--o{ shifts : works
+  resources |o--o{ shifts : crewed
+```
+
+Every table except `roles`, `organizations`, `users` and `user_sessions` belongs to a tenant through `organization_id` and has a row-level security policy.
