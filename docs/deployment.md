@@ -12,9 +12,11 @@ The Compose file is a starting point for one server. Before real data goes in:
    docker compose run --rm migrate python -m app.cli create-superadmin admin@municipalidad.example "Name"
    ```
 
-   Sectors and places are loaded with SQL for now. An editor is on the roadmap.
+   Municipal departments and neighbourhood organizations are created on the Community screen. Sectors and places are loaded with SQL for now. An editor is on the roadmap.
 5. Back up the `db` and `attachments` volumes, and test a restore.
 6. The browser asks OpenFreeMap for map tiles, which reveals the area being viewed. To avoid it, serve your own and set `VITE_MAP_STYLE_LIGHT`, `VITE_MAP_STYLE_DARK` and `MAP_TILES_ORIGIN`.
+
+The API accepts 600 requests per minute from one IP address. Offices often share a single public address, so raise `REQUESTS_PER_MINUTE` if people see "Demasiadas solicitudes" during normal work.
 
 Database passwords only apply when the volume is first created. To change them later, use `ALTER ROLE`.
 
