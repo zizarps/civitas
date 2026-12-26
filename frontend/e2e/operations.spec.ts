@@ -33,17 +33,23 @@ test('an incident is registered, dispatched and closed, and others see it live',
   await expect(other.getByLabel('Actividad y unidades').getByText(code).first()).toBeVisible()
 
   await panel.getByRole('button', { name: 'Asignar unidad' }).click()
-  await page.getByRole('dialog').getByRole('radio').first().check()
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: /^Asignar / })
-    .click()
-  await expect(page.getByRole('dialog')).toBeHidden()
+  // The simulator shares the units and may take one first. The API refuses it and a retry works.
+  await expect(async () => {
+    if (await dialog.isHidden()) return // The previous try worked, only late.
+    await dialog.getByRole('radio').first().check({ timeout: 1_000 })
+    await dialog.getByRole('button', { name: /^Asignar / }).click({ timeout: 1_000 })
+    await expect(dialog).toBeHidden({ timeout: 2_000 })
+  }).toPass({ timeout: 15_000 })
   await expect(panel.getByRole('button', { name: 'Liberar' })).toBeVisible()
 
   await panel.getByRole('button', { name: 'Cancelar incidente' }).click()
   await page.getByRole('dialog').getByLabel('Motivo').fill('Fin de la prueba')
-  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar incidente' }).click()
+  // Its progress also changes the incident's version, with the same outcome.
+  await expect(async () => {
+    if (await dialog.isHidden()) return // The previous try worked, only late.
+    await dialog.getByRole('button', { name: 'Cancelar incidente' }).click({ timeout: 1_000 })
+    await expect(dialog).toBeHidden({ timeout: 2_000 })
+  }).toPass({ timeout: 15_000 })
   await expect(panel.getByText('Fin de la prueba').first()).toBeVisible()
   await expect(panel.getByRole('button', { name: 'Liberar' })).toBeHidden()
   await other.context().close()

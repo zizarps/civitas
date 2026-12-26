@@ -84,6 +84,7 @@ for (const theme of ['dark', 'light'])
       'Incidentes',
       'Recursos',
       'Turnos',
+      'Comunidad',
       'Estadísticas',
       'Administración',
     ]) {
