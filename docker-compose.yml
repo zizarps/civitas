@@ -1,0 +1,108 @@
+# `docker compose up --build` starts the demo at http://localhost:8080
+# Every variable has a working default. See .env.example before a real deployment.
+
+x-backend: &backend
+  build: ./backend
+  image: civitas-backend
+  environment: &backend-env
+    ENVIRONMENT: ${ENVIRONMENT:-development}
+    DEMO_MODE: ${DEMO_MODE:-true}
+    DATABASE_URL: postgresql+asyncpg://civitas_app:${APP_DB_PASSWORD:-CHANGE_ME_app}@db:5432/${POSTGRES_DB:-civitas}
+    REDIS_URL: redis://redis:6379/0
+    ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8080}
+    COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-12}
+    AUDIT_RETENTION_DAYS: ${AUDIT_RETENTION_DAYS:-730}
+    NOTIFICATION_RETENTION_DAYS: ${NOTIFICATION_RETENTION_DAYS:-90}
+    DEMO_RESET_HOURS: ${DEMO_RESET_HOURS:-6}
+  security_opt: ["no-new-privileges:true"]
+
+# Migrations, retention and demo resets need the owner role. The API never receives it.
+x-owner-url: &owner-url postgresql+asyncpg://${POSTGRES_USER:-civitas_owner}:${POSTGRES_PASSWORD:-CHANGE_ME_owner}@db:5432/${POSTGRES_DB:-civitas}
+
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-civitas}
+      POSTGRES_USER: ${POSTGRES_USER:-civitas_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME_owner}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-CHANGE_ME_app}
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./infra/postgres/10-roles.sh:/docker-entrypoint-initdb.d/20-roles.sh:ro
+    healthcheck:
+      # Over TCP: the temporary server used during initialization only has a socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      OWNER_DATABASE_URL: *owner-url
+    command: ["sh", "-c", "alembic upgrade head && python -m app.cli bootstrap"]
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    <<: *backend
+    volumes: ["attachments:/data/attachments"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 10s
+      retries: 6
+    restart: unless-stopped
+
+  worker:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      OWNER_DATABASE_URL: *owner-url
+    command: ["celery", "-A", "app.worker", "worker", "--beat", "--concurrency", "1", "--loglevel", "info"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  # Exits at once unless DEMO_MODE is true.
+  simulator:
+    <<: *backend
+    command: ["python", "-m", "app.demo.simulator"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    restart: on-failure
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_MAP_STYLE_LIGHT: ${VITE_MAP_STYLE_LIGHT:-}
+        VITE_MAP_STYLE_DARK: ${VITE_MAP_STYLE_DARK:-}
+    environment:
+      MAP_TILES_ORIGIN: ${MAP_TILES_ORIGIN:-https://tiles.openfreemap.org}
+    # Local by default. A public server should put a TLS proxy in front.
+    ports: ["${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:8080"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  db:
+  attachments:
