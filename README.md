@@ -16,6 +16,7 @@ Municipal safety teams in Chile take calls, send patrols and plan shifts. CIVITA
 - **Map.** Sectors, units, places, historical density, distance measuring, search over the platform's own data.
 - **Resources.** Vehicles, motorcycles and foot patrols, with status, mileage and a logbook.
 - **Shifts.** Weekly calendar with coverage per turn. Overlaps are refused by the database itself.
+- **Community.** Neighbours' requests with referral to municipal departments, commitments with due dates, meetings, satisfaction, and infrastructure problems that keep coming back.
 - **Analytics.** Comparison between periods, median response times, load by weekday and hour.
 - **Administration.** Accounts, eight roles, categories, open sessions, audit log.
 - **Notifications.** Live, with an inbox and per-user preferences.
@@ -32,7 +33,7 @@ cd civitas
 docker compose up --build
 ```
 
-Open <http://localhost:8080> and pick a role on the sign-in page. The town, its people and its incidents are invented, and a simulator plays the crews. The streets on the base map are real cartography from OpenStreetMap; their names are hidden in the demo.
+Open <http://localhost:8080> and pick a role on the sign-in page. The towns are invented down to their streets, which the code draws, and so are their people and incidents. A simulator plays the crews. The demo map needs no external service.
 
 Before using it for anything real, read [Deployment](docs/deployment.md).
 
@@ -48,7 +49,7 @@ flowchart LR
   worker -->|retention, demo reset| db
   simulator[Demo simulator] --> db
   simulator --> redis
-  browser -.->|vector tiles| tiles[OpenFreeMap]
+  browser -.->|map tiles, outside the demo| tiles[OpenFreeMap]
 ```
 
 A few decisions that shape the code:
@@ -68,6 +69,8 @@ A few decisions that shape the code:
 | ![Incident list and detail, light theme](docs/images/incidents.png) | ![Incident selected on the map](docs/images/operations.png) |
 | **Shifts** | **Analytics** |
 | ![Weekly shift calendar](docs/images/shifts.png) | ![Analytics page](docs/images/analytics.png) |
+| **Community** | |
+| ![Community requests, light theme](docs/images/community.png) | |
 
 ## Develop
 
@@ -79,12 +82,12 @@ See [Development](docs/development.md) to run it without containers. The checks 
 | `frontend` | `npm run lint`, `npm run typecheck`, `npm test` |
 | `frontend`, with the demo running | `npm run test:e2e` |
 
-The end-to-end suite covers dispatch seen live from two sessions, role limits, shift conflicts, and an accessibility scan of every module in both themes.
+The end-to-end suite covers dispatch seen live from two sessions, role limits, shift conflicts, a community request from start to finish, and an accessibility scan of every module in both themes.
 
 ## Status
 
-Version 0.1.0. The community module, PDF reports, email and sector editing are not built yet: see the [roadmap](ROADMAP.md).
+Version 0.2.0. PDF reports, email and sector editing are not built yet: see the [roadmap](ROADMAP.md).
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
-Map data © OpenStreetMap contributors, tiles by OpenFreeMap.
+Outside the demo, map data © OpenStreetMap contributors, tiles by OpenFreeMap.

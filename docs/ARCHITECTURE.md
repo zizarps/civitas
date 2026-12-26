@@ -14,12 +14,13 @@ CIVITAS is a modular monolith: one API process, one database, one web applicatio
 | `resources` | Units and their logbook |
 | `shifts` | Staff and shifts |
 | `geo` | Sectors, places, density, search |
+| `community` | Requests and their history, commitments, meetings, organizations, departments |
 | `operations` | Overview, alerts, activity |
 | `analytics` | Summaries over incidents |
 | `notifications` | Inbox and preferences |
 | `audit` | Append-only log |
 
-`backend/app/demo` contains the fictional data and the simulator. It calls the same services as the API, so it cannot bypass a rule.
+`backend/app/demo` contains the invented towns, their fictional data and the simulator. It calls the same services as the API, so it cannot bypass a rule.
 
 ### A request
 
@@ -43,6 +44,8 @@ An event is lost if the process dies between the commit and the publish. Screens
 `src/api` has the typed client generated from OpenAPI, the session and the socket. Server data lives in TanStack Query; Zustand only keeps preferences and toasts. An event marks queries as stale, and several events close together cause one refetch. Unit positions are the exception: they patch the cache directly.
 
 `src/map/MapView.tsx` wraps MapLibre. Priority marks, unit codes and labels are drawn on a canvas when needed, so the data layers need no font server and still work if the base map is down.
+
+Demo towns have no tiles: `GET /geo/base-map` returns their streets as GeoJSON and `src/map/town.ts` styles them ([ADR 0005](adr/0005-base-map.md)).
 
 Priority always has a shape as well as a colour: triangle, diamond, square, circle.
 
@@ -68,6 +71,13 @@ erDiagram
   sectors |o--o{ resources : covers
   staff_members ||--o{ shifts : works
   resources |o--o{ shifts : crewed
+  sectors |o--o{ community_requests : locates
+  community_organizations |o--o{ community_requests : submits
+  departments |o--o{ community_requests : handles
+  community_requests ||--o{ community_request_events : records
+  community_requests |o--o{ community_commitments : leads_to
+  community_meetings |o--o{ community_commitments : leads_to
+  departments ||--o{ community_commitments : answers_for
 ```
 
 Every table except `roles`, `organizations`, `users` and `user_sessions` belongs to a tenant through `organization_id` and has a row-level security policy.

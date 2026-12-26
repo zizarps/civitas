@@ -2,6 +2,21 @@
 
 This project follows [Semantic Versioning](https://semver.org) and the [Keep a Changelog](https://keepachangelog.com) format.
 
+## [0.2.0] - 2026-12-26
+
+### Added
+
+- Community module: requests with referral, follow-up and satisfaction, commitments, meetings and activities, neighbourhood organizations, municipal departments and recurring infrastructure problems
+- `community.read` and `community.manage` permissions
+
+### Changed
+
+- Demo towns have invented streets, drawn by the code, instead of real cartography. Simulated units drive along them
+
+### Upgrading
+
+- Run the migrations, then `python -m app.cli bootstrap` to give the roles their new permissions. Docker Compose does both on start.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
