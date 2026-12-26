@@ -3,6 +3,8 @@
 import argparse
 import asyncio
 import getpass
+import json
+from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
@@ -69,11 +71,19 @@ async def create_superadmin(email: str, name: str) -> None:
         await db.commit()
 
 
+def export_openapi(path: Path) -> None:
+    from app.main import app
+
+    document = json.dumps(app.openapi(), indent=1, ensure_ascii=False)
+    path.write_text(document + "\n", encoding="utf-8", newline="\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("bootstrap")
     commands.add_parser("reset-demo")
+    commands.add_parser("export-openapi").add_argument("path", type=Path)
     organization = commands.add_parser("create-organization")
     organization.add_argument("name")
     organization.add_argument("slug")
@@ -88,6 +98,8 @@ def main() -> None:
             asyncio.run(bootstrap())
         case "reset-demo":
             asyncio.run(reset_demo())
+        case "export-openapi":
+            export_openapi(args.path)
         case "create-organization":
             asyncio.run(create_organization(args.name, args.slug, args.lng, args.lat))
         case "create-superadmin":

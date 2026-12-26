@@ -196,7 +196,7 @@ class Simulator:
     async def _demand(self, ctx: Context) -> None:
         if utcnow() < self.next_incident:
             return
-        self.next_incident = utcnow() + timedelta(seconds=self.rng.uniform(35, 80))
+        self.next_incident = utcnow() + timedelta(seconds=self.rng.uniform(150, 330))
         rows = (
             await ctx.db.execute(
                 select(Incident.id, Incident.status)
@@ -255,7 +255,8 @@ async def run(simulator: Simulator) -> None:
 
 async def main() -> None:
     if not get_settings().demo_mode:
-        raise SystemExit("The simulator only runs with DEMO_MODE=true.")
+        logger.info("DEMO_MODE is off. Nothing to simulate.")
+        return
     async with asyncio.TaskGroup() as group:
         for town in TOWNS:
             group.create_task(run(Simulator(town)))
