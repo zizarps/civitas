@@ -8,15 +8,17 @@ import {
   type ExpressionSpecification,
   type GeoJSONSource,
   type MapMouseEvent,
-  type StyleSpecification,
 } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { useMeta } from '../api/session'
+import { api } from '../api/client'
 import type { FeatureCollection, Resource } from '../api/types'
 import type { LngLat } from '../lib/geo'
 import { usePreferences, type Theme } from '../stores'
+import { Skeletons } from '../components/ui'
 import { installImages } from './images'
+import { blankStyle, townStyle } from './town'
 
 setWorkerUrl(workerUrl)
 
@@ -26,17 +28,11 @@ const STYLES: Record<Theme, string> = {
 }
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 
-const blankStyle = (theme: Theme): StyleSpecification => ({
-  version: 8,
-  sources: {},
-  layers: [
-    {
-      id: 'background',
-      type: 'background',
-      paint: { 'background-color': theme === 'dark' ? '#131d23' : '#e4eaec' },
-    },
-  ],
-})
+/** An invented town brings its own map; a failed download leaves a plain background. */
+type Base = { town: FeatureCollection | null; failed: boolean }
+
+const styleFor = ({ town, failed }: Base, theme: Theme) =>
+  failed ? blankStyle(theme) : town ? townStyle(town, theme) : STYLES[theme]
 
 export interface MapData {
   incidents?: FeatureCollection
@@ -246,12 +242,21 @@ function addLayers(map: MapLibre) {
 }
 
 export function MapView(props: Props) {
+  const town = useQuery({
+    queryKey: ['base-map'],
+    queryFn: () => api<FeatureCollection | null>('/geo/base-map'),
+    staleTime: Infinity,
+  })
+  if (town.isPending) return <Skeletons rows={1} className="h-40" />
+  return <MapCanvas {...props} town={town.data ?? null} townFailed={town.isError} />
+}
+
+function MapCanvas(props: Props & { town: FeatureCollection | null; townFailed: boolean }) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibre | null>(null)
   const [ready, setReady] = useState(0)
-  const [baseFailed, setBaseFailed] = useState(false)
+  const [baseFailed, setBaseFailed] = useState(props.townFailed)
   const theme = usePreferences((state) => state.theme)
-  const demo = useMeta().data?.demo_mode
   const { incidents, sectors, places, density, units, picked, measure, selectedId, focus } = props
 
   const click = useEffectEvent((map: MapLibre, event: MapMouseEvent) => {
@@ -276,7 +281,8 @@ export function MapView(props: Props) {
   const createMap = useEffectEvent((element: HTMLDivElement) => {
     const map = new MapLibre({
       container: element,
-      style: STYLES[theme],
+      style: styleFor({ town: props.town, failed: baseFailed }, theme),
+      minZoom: props.town ? 11.5 : 0, // Farther out, the invented countryside would end.
       center: props.center,
       zoom: props.zoom,
       attributionControl: {},
@@ -334,22 +340,18 @@ export function MapView(props: Props) {
     }
   }, [])
 
+  const restyle = useEffectEvent((next: Theme) =>
+    mapRef.current?.setStyle(styleFor({ town: props.town, failed: baseFailed }, next), {
+      diff: false,
+    }),
+  )
   const previousTheme = useRef(theme)
   useEffect(() => {
     if (previousTheme.current === theme) return
     previousTheme.current = theme
     // Layers read their colours from the page, so the theme must be applied first.
-    mapRef.current?.setStyle(baseFailed ? blankStyle(theme) : STYLES[theme], { diff: false })
-  }, [theme, baseFailed])
-
-  useEffect(() => {
-    // The demo town is invented: names of the real place underneath would contradict it.
-    const map = mapRef.current
-    if (!ready || !demo || !map) return
-    for (const layer of map.getStyle().layers)
-      if (layer.type === 'symbol' && layer.source === 'openmaptiles')
-        map.setLayoutProperty(layer.id, 'visibility', 'none')
-  }, [ready, demo])
+    restyle(theme)
+  }, [theme])
 
   const setData = (source: string, data: GeoJSON.FeatureCollection) =>
     void mapRef.current?.getSource<GeoJSONSource>(source)?.setData(data)

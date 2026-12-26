@@ -11,18 +11,21 @@ class DemoTown:
     name: str
     lng: float
     lat: float
+    coastal: bool
     sectors: tuple[str, ...]
     units: int
     history_per_day: float
 
 
-# The base map is real public cartography. Everything drawn over it is synthetic.
+# Both towns sit in the open Pacific, hundreds of kilometres from the coast, so that no
+# position can be mistaken for a real place. app/demo/city.py draws their streets.
 TOWNS = (
     DemoTown(
         "valle-aurora",
         "Municipalidad de Valle Aurora",
-        -71.6480,
-        -35.4270,
+        -81.4000,
+        -35.4000,
+        False,
         ("Estación", "Centro Cívico", "Las Acequias", "Los Avellanos", "Parque Sur", "El Molino"),
         10,
         8.0,
@@ -30,8 +33,9 @@ TOWNS = (
     DemoTown(
         "puerto-lenga",
         "Municipalidad de Puerto Lenga",
-        -72.1020,
-        -36.6070,
+        -82.6000,
+        -36.6000,
+        True,
         ("Costanera", "Plaza Vieja", "Alto Lenga", "Los Coigües", "Santa Emilia", "La Vega"),
         5,
         3.0,
@@ -110,17 +114,37 @@ DESCRIPTIONS: dict[str, tuple[str, ...]] = {
     ),
 }
 
-STREETS = (
+AVENUES = (
     "Av. Los Aromos",
-    "Calle El Boldo",
-    "Pasaje Las Tejas",
     "Av. Presidente Aurora",
-    "Calle Molino Viejo",
-    "Calle Las Rosas del Valle",
     "Av. Estación Norte",
-    "Pasaje El Quillay",
-    "Calle Los Maitenes",
     "Av. Cuatro Acequias",
+    "Av. del Valle",
+    "Av. Las Bandurrias",
+    "Av. Circunvalación",
+    "Av. El Sauzal",
+    "Av. Los Castaños",
+    "Av. Las Camelias",
+    "Av. Puente Viejo",
+    "Av. La Greda",
+    "Av. Tres Esquinas",
+    "Av. Los Copihues",
+)
+
+STREET_WORDS = (
+    *("El Boldo", "Las Tejas", "Molino Viejo", "Las Rosas", "El Quillay", "Los Maitenes"),
+    *("Los Canelos", "El Peumo", "Las Araucarias", "Los Arrayanes", "El Litre", "Los Ulmos"),
+    *("Las Lengas", "Los Radales", "El Tineo", "Las Pataguas", "Los Mañíos", "El Avellano"),
+    *("Las Quilas", "El Notro", "Las Fucsias", "Los Lirios", "Las Violetas", "Los Jazmines"),
+    *("Las Dalias", "El Romero", "La Menta", "Los Cardos", "Las Amapolas", "El Trébol"),
+    *("Los Zorzales", "Las Loicas", "El Chercán", "Los Queltehues", "Las Tencas", "El Tiuque"),
+    *("Las Garzas", "Los Chincoles", "El Picaflor", "Las Golondrinas", "El Pidén", "Los Choroyes"),
+    *("El Herrero", "Los Carpinteros", "Las Tejedoras", "El Alfarero", "Los Panaderos"),
+    *("El Arriero", "Las Lavanderas", "Los Talabarteros", "El Relojero", "Los Canteros"),
+    *("La Noria", "El Granero", "La Trilla", "El Parrón", "La Vertiente", "El Remanso"),
+    *("La Quebrada", "El Mirador", "Las Lomas", "El Estero", "Los Guijarros", "La Pirca"),
+    *("El Durazno", "Los Ciruelos", "Las Higueras", "El Membrillo", "Los Nogales", "El Olivo"),
+    *("Los Cerezos", "El Granado", "Las Moras", "El Naranjo", "Los Almendros", "El Laurel"),
 )
 
 CLOSING_REASONS = (

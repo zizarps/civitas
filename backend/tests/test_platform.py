@@ -12,8 +12,8 @@ from sqlalchemy import Connection
 
 from app.core.maintenance import owner_session
 from app.demo.data import TOWNS
-from app.demo.seed import sector_polygons, seed_demo
-from app.demo.simulator import Simulator, step
+from app.demo.seed import seed_demo
+from app.demo.simulator import Simulator
 from app.main import app
 from app.models import Base
 from tests.conftest import Tenant
@@ -100,17 +100,7 @@ async def test_models_match_the_migrations():
     assert differences == []
 
 
-def test_step_stops_at_the_target():
-    position, left = step((-71.65, -35.45), (-71.64, -35.45), 100)
-    assert -71.65 < position[0] < -71.64
-    assert 780 < left < 830
-    assert step((-71.65, -35.45), (-71.6501, -35.45), 100) == ((-71.6501, -35.45), 0.0)
-
-
 async def test_demo_can_be_seeded_twice_and_simulated(town: Tenant):
-    import random
-
-    assert len(sector_polygons(TOWNS[0], random.Random(1))) == 6
     await seed_demo()
     await seed_demo()
     simulator = Simulator(TOWNS[0])

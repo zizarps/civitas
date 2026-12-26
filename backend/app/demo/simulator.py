@@ -6,7 +6,6 @@ queue grows past QUEUE_LIMIT: then it plays a second operator so the demo never 
 
 import asyncio
 import logging
-import math
 import random
 import uuid
 from collections.abc import Sequence
@@ -22,8 +21,9 @@ from app.core.errors import AppError
 from app.core.events import Event, publish
 from app.core.permissions import Permission
 from app.core.schemas import Point
+from app.demo.city import City, LngLat, city
 from app.demo.data import CATEGORIES, DESCRIPTIONS, TOWNS, DemoTown
-from app.demo.seed import random_address, random_position, simulator_email
+from app.demo.seed import simulator_email
 from app.modules.dispatch import service as dispatch
 from app.modules.dispatch.models import Assignment, AssignmentStatus
 from app.modules.identity.models import User
@@ -44,35 +44,36 @@ logger = logging.getLogger("civitas.simulator")
 TICK_SECONDS = 2.0
 PATROL_METRES = 14.0  # Per tick.
 RESPONSE_METRES = 60.0  # Per tick. Faster than reality, to keep the demo moving.
-ARRIVAL_METRES = 45.0
 MAX_OPEN = 18
 QUEUE_LIMIT = 8
-METRES_PER_DEGREE = 111_320.0
 
 type Unit = Row[Resource, Assignment | None, Incident | None]
-type LngLat = tuple[float, float]
 
 
-def step(origin: LngLat, target: LngLat, metres: float) -> tuple[LngLat, float]:
-    """Advance towards the target. Returns the new position and the distance left."""
-    scale = math.cos(math.radians(origin[1]))
-    dx = (target[0] - origin[0]) * METRES_PER_DEGREE * scale
-    dy = (target[1] - origin[1]) * METRES_PER_DEGREE
-    distance = math.hypot(dx, dy)
-    if distance <= metres:
-        return target, 0.0
-    ratio = metres / distance
-    return (
-        origin[0] + (target[0] - origin[0]) * ratio,
-        origin[1] + (target[1] - origin[1]) * ratio,
-    ), distance - metres
+def advance(town: City, path: list[LngLat], metres: float) -> tuple[LngLat, list[LngLat]]:
+    """Follow the path. Returns the new position and what is left of it, empty on arrival."""
+    position, *left = path
+    while left:
+        distance = town.metres(position, left[0])
+        if distance > metres:
+            ratio = metres / distance
+            position = (
+                position[0] + (left[0][0] - position[0]) * ratio,
+                position[1] + (left[0][1] - position[1]) * ratio,
+            )
+            return position, [position, *left]
+        metres -= distance
+        position = left.pop(0)
+    return position, []
 
 
 class Simulator:
     def __init__(self, town: DemoTown) -> None:
         self.town = town
+        self.city = city(town.slug)
         self.rng = random.Random()  # Unlike the seed, movement should differ every time.
-        self.waypoints: dict[uuid.UUID, LngLat] = {}
+        # Per unit: the incident it drives to, or none on patrol, and the way there.
+        self.paths: dict[uuid.UUID, tuple[uuid.UUID | None, list[LngLat]]] = {}
         self.next_incident = utcnow() + timedelta(seconds=25)
 
     async def tick(self) -> None:
@@ -125,20 +126,23 @@ class Simulator:
         for resource, assignment, incident in units:
             if resource.lng is None or resource.lat is None:
                 continue
-            position = (resource.lng, resource.lat)
-            if assignment is not None and incident is not None:
-                if assignment.status != AssignmentStatus.EN_ROUTE:
-                    continue
-                target, speed = (incident.lng, incident.lat), RESPONSE_METRES
-            else:
-                target = self.waypoints.setdefault(
-                    resource.id, random_position(self.town, self.rng)
+            if assignment is not None and assignment.status != AssignmentStatus.EN_ROUTE:
+                continue
+            purpose = incident.id if incident is not None else None
+            current, path = self.paths.get(resource.id, (None, []))
+            if current != purpose or not path:
+                target = (
+                    (incident.lng, incident.lat)
+                    if incident is not None
+                    else self.city.spot(self.rng).position
                 )
-                speed = PATROL_METRES * (0.35 if resource.kind == "foot_team" else 1)
-            position, left = step(position, target, speed)
-            if assignment is None and left == 0:
-                self.waypoints.pop(resource.id, None)
-            if assignment is not None and left < ARRIVAL_METRES:
+                path = self.city.route((resource.lng, resource.lat), target)
+            speed = PATROL_METRES * (0.35 if resource.kind == "foot_team" else 1)
+            position, path = advance(
+                self.city, path, RESPONSE_METRES if incident is not None else speed
+            )
+            self.paths[resource.id] = purpose, path
+            if assignment is not None and not path:
                 arrived.add(assignment.id)
             moved.append({"id": resource.id, "lng": position[0], "lat": position[1]})
         for item in moved:
@@ -229,7 +233,8 @@ class Simulator:
             )
         )
         ids = {row.name: row.id for row in rows}
-        lng, lat = random_position(self.town, self.rng)
+        spot = self.city.spot(self.rng)
+        lng, lat = spot.position
         await incidents.create_incident(
             ctx,
             IncidentCreate(
@@ -237,7 +242,7 @@ class Simulator:
                 subcategory_id=ids[subcategory],
                 source=self.rng.choice(list(IncidentSource)),
                 description=DESCRIPTIONS[name][choice],
-                address=random_address(self.rng),
+                address=spot.address,
                 location=Point(lng=lng, lat=lat),
             ),
         )

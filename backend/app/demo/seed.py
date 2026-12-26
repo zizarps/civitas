@@ -14,13 +14,13 @@ from app.core.db import utcnow
 from app.core.maintenance import owner_session
 from app.core.security import hash_password, new_token
 from app.demo.accounts import DEMO_ACCOUNTS, DEMO_PASSWORD
+from app.demo.city import LngLat, city
 from app.demo.data import (
     CATEGORIES,
     CLOSING_REASONS,
     DESCRIPTIONS,
     POINTS_OF_INTEREST,
     STAFF,
-    STREETS,
     TOWNS,
     DemoTown,
 )
@@ -46,11 +46,9 @@ from app.modules.resources.models import (
 from app.modules.shifts.models import Shift, StaffMember
 
 HISTORY_DAYS = 180
-WIDTH, HEIGHT = 0.066, 0.044  # Degrees covered by the sectors.
 AGENT_UNIT_INDEX = 0  # This unit is left to whoever signs in as the demo agent.
 SIMULATOR_NAME = "Simulación CIVITAS"
 
-type LngLat = tuple[float, float]
 Status = IncidentStatus
 
 
@@ -62,74 +60,8 @@ def _point(position: LngLat) -> Any:
     return func.ST_SetSRID(func.ST_MakePoint(*position), 4326)
 
 
-def sector_polygons(town: DemoTown, rng: random.Random) -> list[list[LngLat]]:
-    """Six irregular neighbours that share their borders exactly."""
-
-    def jitter(scale: float) -> float:
-        return rng.uniform(-scale, scale)
-
-    corners = {
-        (col, row): (
-            town.lng + (col / 3 - 0.5) * WIDTH + jitter(0.0035),
-            town.lat + (row / 2 - 0.5) * HEIGHT + jitter(0.003),
-        )
-        for col in range(4)
-        for row in range(3)
-    }
-    edges: dict[frozenset[tuple[int, int]], tuple[tuple[int, int], list[LngLat]]] = {}
-
-    def edge(start: tuple[int, int], end: tuple[int, int]) -> list[LngLat]:
-        key = frozenset((start, end))
-        if key not in edges:
-            (x1, y1), (x2, y2) = corners[start], corners[end]
-            edges[key] = (
-                start,
-                [
-                    (x1 + (x2 - x1) * t + jitter(0.0012), y1 + (y2 - y1) * t + jitter(0.0010))
-                    for t in (0.28, 0.52, 0.76)
-                ],
-            )
-        origin, middle = edges[key]
-        return [corners[start], *(middle if origin == start else reversed(middle))]
-
-    polygons = []
-    for row in (1, 0):  # North first, so codes read like a page.
-        for col in range(3):
-            loop = [(col, row), (col + 1, row), (col + 1, row + 1), (col, row + 1)]
-            ring = [
-                point
-                for index, start in enumerate(loop)
-                for point in edge(start, loop[(index + 1) % 4])
-            ]
-            polygons.append([*ring, ring[0]])
-    return polygons
-
-
 def _wkt(ring: list[LngLat]) -> str:
     return "SRID=4326;MULTIPOLYGON(((" + ",".join(f"{x:.6f} {y:.6f}" for x, y in ring) + ")))"
-
-
-def random_position(town: DemoTown, rng: random.Random) -> LngLat:
-    """Mostly around a few recurring spots, as real demand is."""
-    if rng.random() < 0.68:
-        spots = random.Random(town.slug)
-        centers = [
-            (
-                town.lng + spots.uniform(-0.36, 0.36) * WIDTH,
-                town.lat + spots.uniform(-0.36, 0.36) * HEIGHT,
-            )
-            for _ in range(5)
-        ]
-        x, y = rng.choices(centers, weights=(5, 4, 3, 2, 2))[0]
-        return rng.gauss(x, 0.0034), rng.gauss(y, 0.0026)
-    return (
-        town.lng + rng.uniform(-0.46, 0.46) * WIDTH,
-        town.lat + rng.uniform(-0.45, 0.45) * HEIGHT,
-    )
-
-
-def random_address(rng: random.Random) -> str:
-    return f"{rng.choice(STREETS)} {rng.randrange(100, 3900)}"
 
 
 async def seed_demo() -> None:
@@ -146,6 +78,7 @@ class _Seeder:
         self, db: AsyncSession, town: DemoTown, roles: dict[str, Role], *, main: bool
     ) -> None:
         self.db, self.town, self.roles, self.main = db, town, roles, main
+        self.city = city(town.slug)
         self.rng = random.Random(f"civitas:{town.slug}")
         self.now = utcnow()
         self.zone = ZoneInfo("America/Santiago")
@@ -168,18 +101,19 @@ class _Seeder:
         sectors = [
             Sector(organization_id=self.org_id, name=name, code=f"S{number}", geom=_wkt(polygon))
             for number, (name, polygon) in enumerate(
-                zip(self.town.sectors, sector_polygons(self.town, self.rng), strict=True), 1
+                zip(self.town.sectors, self.city.sectors(), strict=True), 1
             )
         ]
         self.db.add_all(sectors)
         for name, kind in POINTS_OF_INTEREST:
+            spot = self.city.spot(self.rng)
             self.db.add(
                 PointOfInterest(
                     organization_id=self.org_id,
                     name=name,
                     kind=kind,
-                    address=random_address(self.rng),
-                    location=_point(random_position(self.town, self.rng)),
+                    address=spot.address,
+                    location=_point(spot.position),
                 )
             )
         await self.db.flush()
@@ -239,7 +173,7 @@ class _Seeder:
                     odometer_km=0
                     if kind == ResourceKind.FOOT_TEAM
                     else rng.randrange(8_000, 96_000),
-                    location=_point(random_position(self.town, rng)),
+                    location=_point(self.city.spot(rng).position),
                     located_at=self.now,
                 )
             )
@@ -374,7 +308,7 @@ class _Seeder:
             category, children = categories[name]
             year = moment.astimezone(self.zone).year
             counters[year] = counters.get(year, 0) + 1
-            choice = rng.randrange(3)
+            choice, spot = rng.randrange(3), self.city.spot(rng)
             incident = Incident(
                 id=uuid.uuid7(),
                 organization_id=self.org_id,
@@ -387,8 +321,8 @@ class _Seeder:
                 status=status,
                 source=rng.choices(list(IncidentSource), weights=(6, 3, 1, 2, 1))[0],
                 description=DESCRIPTIONS[name][choice],
-                address=random_address(rng),
-                location=_point(random_position(self.town, rng)),
+                address=spot.address,
+                location=_point(spot.position),
                 reported_at=moment,
                 created_at=moment,
                 updated_at=moment,
