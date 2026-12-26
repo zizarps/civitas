@@ -1,5 +1,7 @@
 # CIVITAS
 
+[![CI](https://github.com/zizarps/civitas/actions/workflows/ci.yml/badge.svg)](https://github.com/zizarps/civitas/actions/workflows/ci.yml)
+
 Open-source municipal public safety and community operations management platform, built with FastAPI, React and PostGIS.
 
 [Versión en español](README.es.md)
@@ -28,7 +30,7 @@ It does not profile people, recognize faces or predict crime by individuals, and
 You need Docker with Compose.
 
 ```sh
-git clone <repository-url> civitas
+git clone https://github.com/zizarps/civitas.git
 cd civitas
 docker compose up --build
 ```
