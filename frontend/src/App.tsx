@@ -14,6 +14,7 @@ const PAGES = {
   '/incidentes': lazy(() => import('./features/incidents/IncidentsPage')),
   '/recursos': lazy(() => import('./features/ResourcesPage')),
   '/turnos': lazy(() => import('./features/ShiftsPage')),
+  '/comunidad': lazy(() => import('./features/community/CommunityPage')),
   '/estadisticas': lazy(() => import('./features/AnalyticsPage')),
   '/administracion': lazy(() => import('./features/AdminPage')),
 }

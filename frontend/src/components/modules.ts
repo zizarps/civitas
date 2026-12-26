@@ -5,12 +5,19 @@ import {
   RadioTower,
   Settings2,
   Truck,
+  UsersRound,
   type LucideIcon,
 } from 'lucide-react'
 import type { Me, Permission } from '../api/types'
 
 export type ModulePath =
-  '/operaciones' | '/incidentes' | '/recursos' | '/turnos' | '/estadisticas' | '/administracion'
+  | '/operaciones'
+  | '/incidentes'
+  | '/recursos'
+  | '/turnos'
+  | '/comunidad'
+  | '/estadisticas'
+  | '/administracion'
 
 interface Module {
   path: ModulePath
@@ -49,6 +56,13 @@ export const MODULES: Module[] = [
     icon: CalendarDays,
     key: 't',
     permissions: ['shifts.read'],
+  },
+  {
+    path: '/comunidad',
+    label: 'Comunidad',
+    icon: UsersRound,
+    key: 'c',
+    permissions: ['community.read'],
   },
   {
     path: '/estadisticas',

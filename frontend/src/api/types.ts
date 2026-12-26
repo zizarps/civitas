@@ -30,6 +30,20 @@ export type FeatureCollection = Schemas['FeatureCollection']
 export type SearchResult = Schemas['SearchResult']
 export type Inbox = Schemas['Inbox']
 export type NotificationKind = Schemas['NotificationKind']
+export type CommunityRequest = Schemas['RequestOut']
+export type CommunityRequestDetail = Schemas['RequestDetail']
+export type CommunityRequestInput = Schemas['RequestInput']
+export type CommunityOrganization = Schemas['CommunityOrganizationOut']
+export type CommunityOrganizationInput = Schemas['CommunityOrganizationInput']
+export type CommunitySummary = Schemas['CommunitySummary']
+export type Department = Schemas['DepartmentOut']
+export type InfrastructureTopic = Schemas['InfrastructureTopic']
+export type RequestKind = Schemas['RequestKind']
+export type RequestStatus = Schemas['RequestStatus']
+export type RecurringProblem = Schemas['RecurringProblem']
+export type Meeting = Schemas['MeetingOut']
+export type MeetingInput = Schemas['MeetingInput']
+export type Commitment = Schemas['CommitmentOut']
 export type User = Schemas['UserOut']
 export type Role = Schemas['RoleOut']
 export type Session = Schemas['SessionOut']
@@ -58,6 +72,8 @@ export type Permission =
   | 'resources.manage'
   | 'shifts.read'
   | 'shifts.manage'
+  | 'community.read'
+  | 'community.manage'
   | 'analytics.read'
   | 'users.read'
   | 'users.manage'

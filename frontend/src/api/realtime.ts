@@ -14,6 +14,7 @@ const AFFECTED: Record<string, string[]> = {
   'incident.updated': ['incidents', 'map-incidents', 'incident', 'overview', 'activity'],
   'resource.updated': ['resources', 'resource-logs', 'overview', 'candidates'],
   'shift.updated': ['shifts', 'overview'],
+  'community.updated': ['community'],
   'notification.created': ['notifications'],
 }
 

@@ -81,6 +81,16 @@ export function toLocalInput(iso: string | Date, timeZone: string): string {
   return `${dayKey(iso, timeZone)}T${formatTime(iso, timeZone)}`
 }
 
+/** A calendar day, 'YYYY-MM-DD', which has no time zone. */
+export function formatDay(day: string): string {
+  return new Intl.DateTimeFormat('es-CL', {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(`${day}T12:00:00Z`))
+}
+
 export function addDays(day: string, amount: number): string {
   const date = new Date(`${day}T12:00:00Z`)
   date.setUTCDate(date.getUTCDate() + amount)

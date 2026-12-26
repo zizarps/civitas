@@ -1,5 +1,9 @@
 import type {
   AssignmentStatus,
+  CommunityOrganization,
+  InfrastructureTopic,
+  RequestKind,
+  RequestStatus,
   IncidentSource,
   IncidentStatus,
   LogKind,
@@ -8,6 +12,7 @@ import type {
   ResourceKind,
   ResourceStatus,
 } from '../api/types'
+import { formatDay } from './time'
 
 export const PRIORITIES: Priority[] = ['critical', 'high', 'medium', 'low']
 
@@ -94,6 +99,80 @@ export const notificationKindLabel: Record<NotificationKind, string> = {
   critical_incident: 'Incidentes críticos',
   assignment: 'Asignaciones de mi unidad',
   incident_closed: 'Cierre de incidentes a mi cargo',
+}
+
+export const requestKindLabel: Record<RequestKind, string> = {
+  assistance: 'Solicitud de asistencia',
+  neighborhood: 'Requerimiento vecinal',
+  infrastructure: 'Problema de infraestructura',
+}
+
+export const topicLabel: Record<InfrastructureTopic, string> = {
+  lighting: 'Alumbrado',
+  roads: 'Calzadas y veredas',
+  signage: 'Señalización',
+  green_areas: 'Áreas verdes',
+  water: 'Agua y alcantarillado',
+  waste: 'Basura y escombros',
+  other: 'Otro',
+}
+
+export const requestStatusLabel: Record<RequestStatus, string> = {
+  received: 'Recibida',
+  referred: 'Derivada',
+  in_progress: 'En gestión',
+  resolved: 'Resuelta',
+  rejected: 'Rechazada',
+}
+
+export const requestAction: Record<RequestStatus, string> = {
+  received: 'Marcar recibida',
+  referred: 'Derivar',
+  in_progress: 'Iniciar gestión',
+  resolved: 'Resolver',
+  rejected: 'Rechazar',
+}
+
+export const organizationKindLabel: Record<CommunityOrganization['kind'], string> = {
+  neighborhood_council: 'Junta de vecinos',
+  safety_committee: 'Comité de seguridad',
+  seniors_club: 'Club de adulto mayor',
+  sports_club: 'Club deportivo',
+  other: 'Otra',
+}
+
+const requestFieldLabel: Record<string, string> = {
+  kind: 'tipo',
+  topic: 'tema',
+  subject: 'asunto',
+  description: 'descripción',
+  address: 'dirección',
+  contact: 'contacto',
+  sector_id: 'sector',
+  community_organization_id: 'organización',
+}
+
+export function describeRequestEvent(kind: string, details: Record<string, unknown>): string {
+  switch (kind) {
+    case 'created':
+      return 'Solicitud registrada'
+    case 'updated':
+      return `Se actualizó ${(details.fields as string[])
+        .map((field) => requestFieldLabel[field] ?? field)
+        .join(', ')}`
+    case 'status_changed':
+      return details.department
+        ? `Derivada a ${String(details.department)}`
+        : `Pasó a ${(requestStatusLabel[details.to as RequestStatus] ?? String(details.to)).toLowerCase()}`
+    case 'note':
+      return 'Observación'
+    case 'commitment':
+      return `Compromiso para el ${formatDay(String(details.due_on))}`
+    case 'rated':
+      return `Evaluación: ${String(details.score)} de 5`
+    default:
+      return kind
+  }
 }
 
 const fieldLabel: Record<string, string> = {
