@@ -1,0 +1,179 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import 'maplibre-gl/dist/maplibre-gl.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Petrol over cool slate. Saturated colour is reserved for priority and state,
+   so that during a long shift only what needs attention stands out. */
+:root {
+  color-scheme: light;
+  --canvas: #e9eef0;
+  --panel: #ffffff;
+  --raised: #f3f6f7;
+  --line: #d2dbdf;
+  --line-strong: #a9b8bf;
+  --ink: #17232b;
+  --muted: #4a5b64;
+  --accent: #17657a;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcebef;
+  --critical: #c42f30;
+  --high: #a94810;
+  --medium: #855c06;
+  --low: #5b7280;
+  --good: #1d7a3a;
+  --mark-critical: #dc3c3d;
+  --mark-high: #ea7a36;
+  --mark-medium: #e3a412;
+  --mark-low: #7d939f;
+  --series-1: #0080a8;
+  --series-2: #d9702b;
+  --heat: 0 128 168;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #0f171c;
+  --panel: #172127;
+  --raised: #1f2b32;
+  --line: #2c3a43;
+  --line-strong: #4a5d68;
+  --ink: #e4ebee;
+  --muted: #9aabb4;
+  --accent: #62b6cb;
+  --accent-ink: #0a1b21;
+  --accent-soft: #1d3a44;
+  --critical: #f58787;
+  --high: #f2a071;
+  --medium: #e8bd5a;
+  --low: #a3b6c0;
+  --good: #6cc98a;
+  --series-1: #1c9cc2;
+  --heat: 28 156 194;
+}
+
+@theme inline {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-critical: var(--critical);
+  --color-high: var(--high);
+  --color-medium: var(--medium);
+  --color-low: var(--low);
+  --color-good: var(--good);
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+  dialog::backdrop {
+    background: rgb(8 14 18 / 0.55);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+@layer components {
+  .field {
+    @apply h-8 w-full rounded-md border border-line-strong bg-panel px-2 text-ink placeholder:text-muted disabled:opacity-60;
+  }
+  textarea.field {
+    @apply h-auto py-1.5;
+  }
+  .field[aria-invalid='true'] {
+    @apply border-critical;
+  }
+  .grid-table {
+    @apply w-full border-collapse text-left;
+  }
+  .grid-table th {
+    @apply sticky top-0 z-10 border-b border-line-strong bg-panel px-3 py-2 font-medium whitespace-nowrap text-muted;
+  }
+  .grid-table td {
+    @apply border-b border-line px-3 py-2 align-middle;
+  }
+  .skeleton {
+    @apply animate-pulse rounded-sm bg-line;
+  }
+}
+
+.maplibregl-map {
+  font: inherit;
+}
+.maplibregl-popup-content {
+  background: var(--panel) !important;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px !important;
+  padding: 6px 9px !important;
+  box-shadow: none !important;
+}
+.maplibregl-popup-tip {
+  display: none;
+}
+[data-theme='dark'] .maplibregl-ctrl-group {
+  background: var(--panel);
+}
+[data-theme='dark'] .maplibregl-ctrl-group button + button {
+  border-color: var(--line);
+}
+[data-theme='dark'] .maplibregl-ctrl-group .maplibregl-ctrl-icon {
+  filter: invert(0.85);
+}
+[data-theme='dark'] .maplibregl-ctrl-attrib {
+  background: rgb(23 33 39 / 0.8);
+}
+[data-theme='dark'] .maplibregl-ctrl-attrib a {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.maplibregl-ctrl-scale {
+  border-color: var(--muted) !important;
+  background: rgb(from var(--panel) r g b / 0.8) !important;
+  color: var(--ink) !important;
+}

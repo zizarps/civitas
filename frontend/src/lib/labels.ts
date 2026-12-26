@@ -1,0 +1,142 @@
+import type {
+  AssignmentStatus,
+  IncidentSource,
+  IncidentStatus,
+  LogKind,
+  NotificationKind,
+  Priority,
+  ResourceKind,
+  ResourceStatus,
+} from '../api/types'
+
+export const PRIORITIES: Priority[] = ['critical', 'high', 'medium', 'low']
+
+export const priorityLabel: Record<Priority, string> = {
+  critical: 'Crítica',
+  high: 'Alta',
+  medium: 'Media',
+  low: 'Baja',
+}
+
+export const statusLabel: Record<IncidentStatus, string> = {
+  received: 'Recibido',
+  pending: 'Pendiente',
+  assigned: 'Asignado',
+  in_progress: 'En atención',
+  referred: 'Derivado',
+  resolved: 'Resuelto',
+  cancelled: 'Cancelado',
+  admin_closed: 'Cerrado administrativamente',
+}
+
+export const STATUSES = Object.keys(statusLabel) as IncidentStatus[]
+export const FINAL_STATUSES: IncidentStatus[] = ['resolved', 'cancelled', 'admin_closed']
+
+/** The button that leads to each status. */
+export const statusAction: Record<IncidentStatus, string> = {
+  received: 'Marcar recibido',
+  pending: 'Dejar pendiente',
+  assigned: 'Asignar',
+  in_progress: 'Iniciar atención',
+  referred: 'Derivar',
+  resolved: 'Resolver',
+  cancelled: 'Cancelar incidente',
+  admin_closed: 'Cerrar administrativamente',
+}
+
+export const sourceLabel: Record<IncidentSource, string> = {
+  phone: 'Teléfono',
+  patrol: 'Patrullaje',
+  camera: 'Cámara',
+  web: 'Sitio web',
+  in_person: 'Presencial',
+}
+
+export const assignmentLabel: Record<AssignmentStatus, string> = {
+  pending: 'Sin confirmar',
+  acknowledged: 'Confirmada',
+  en_route: 'En camino',
+  on_scene: 'En el lugar',
+  completed: 'Terminada',
+  released: 'Liberada',
+}
+
+export const assignmentAction: Partial<Record<AssignmentStatus, [AssignmentStatus, string]>> = {
+  pending: ['acknowledged', 'Confirmar recepción'],
+  acknowledged: ['en_route', 'Informar en camino'],
+  en_route: ['on_scene', 'Informar llegada'],
+  on_scene: ['completed', 'Terminar atención'],
+}
+
+export const resourceStatusLabel: Record<ResourceStatus, string> = {
+  available: 'Disponible',
+  assigned: 'Asignado',
+  on_scene: 'En el lugar',
+  maintenance: 'En mantención',
+  out_of_service: 'Fuera de servicio',
+}
+
+export const resourceKindLabel: Record<ResourceKind, string> = {
+  vehicle: 'Vehículo',
+  motorcycle: 'Motocicleta',
+  foot_team: 'Patrulla a pie',
+}
+
+export const logKindLabel: Record<LogKind, string> = {
+  status: 'Estado',
+  odometer: 'Kilometraje',
+  maintenance: 'Mantención',
+  activity: 'Actividad',
+  novelty: 'Novedad',
+}
+
+export const notificationKindLabel: Record<NotificationKind, string> = {
+  critical_incident: 'Incidentes críticos',
+  assignment: 'Asignaciones de mi unidad',
+  incident_closed: 'Cierre de incidentes a mi cargo',
+}
+
+const fieldLabel: Record<string, string> = {
+  category: 'categoría',
+  subcategory: 'subcategoría',
+  priority: 'prioridad',
+  description: 'descripción',
+  address: 'dirección',
+  location: 'ubicación',
+  assignee: 'responsable',
+}
+
+/** One readable line for a timeline entry. */
+export function describeEvent(kind: string, details: Record<string, unknown>): string {
+  const unit = String(details.resource ?? 'La unidad')
+  switch (kind) {
+    case 'created':
+      return 'Incidente registrado'
+    case 'updated':
+      return `Se actualizó ${Object.keys(details)
+        .map((field) => fieldLabel[field] ?? field)
+        .join(', ')}`
+    case 'status_changed':
+      return `Pasó a ${(statusLabel[details.to as IncidentStatus] ?? String(details.to)).toLowerCase()}`
+    case 'note':
+      return 'Observación'
+    case 'action':
+      return 'Actuación'
+    case 'attachment_added':
+      return `Archivo agregado: ${String(details.filename)}`
+    case 'unit_assigned':
+      return `${unit} asignada`
+    case 'unit_acknowledged':
+      return `${unit} confirmó la recepción`
+    case 'unit_en_route':
+      return `${unit} va en camino`
+    case 'unit_on_scene':
+      return `${unit} llegó al lugar`
+    case 'unit_completed':
+      return `${unit} terminó la atención`
+    case 'unit_released':
+      return `${unit} fue liberada`
+    default:
+      return kind
+  }
+}
