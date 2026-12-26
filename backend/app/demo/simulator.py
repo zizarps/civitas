@@ -1,0 +1,266 @@
+"""Moves fictional units and reports their progress, through the same services as people.
+
+It plays the crews. Assignments stay with whoever is using the demo, except when the
+queue grows past QUEUE_LIMIT: then it plays a second operator so the demo never stalls.
+"""
+
+import asyncio
+import logging
+import math
+import random
+import uuid
+from collections.abc import Sequence
+from datetime import timedelta
+from typing import Any
+
+from sqlalchemy import Row, select, update
+
+from app.core.config import get_settings
+from app.core.context import Context
+from app.core.db import SessionFactory, bind_organization, utcnow
+from app.core.errors import AppError
+from app.core.events import Event, publish
+from app.core.permissions import Permission
+from app.core.schemas import Point
+from app.demo.data import CATEGORIES, DESCRIPTIONS, TOWNS, DemoTown
+from app.demo.seed import random_address, random_position, simulator_email
+from app.modules.dispatch import service as dispatch
+from app.modules.dispatch.models import Assignment, AssignmentStatus
+from app.modules.identity.models import User
+from app.modules.incidents import service as incidents
+from app.modules.incidents.models import (
+    OPEN_STATUSES,
+    Incident,
+    IncidentCategory,
+    IncidentSource,
+    IncidentStatus,
+)
+from app.modules.incidents.schemas import IncidentCreate, StatusChange
+from app.modules.resources.models import Resource, ResourceStatus
+from app.modules.shifts.models import Shift, StaffMember
+
+logger = logging.getLogger("civitas.simulator")
+
+TICK_SECONDS = 2.0
+PATROL_METRES = 14.0  # Per tick.
+RESPONSE_METRES = 60.0  # Per tick. Faster than reality, to keep the demo moving.
+ARRIVAL_METRES = 45.0
+MAX_OPEN = 18
+QUEUE_LIMIT = 8
+METRES_PER_DEGREE = 111_320.0
+
+type Unit = Row[Resource, Assignment | None, Incident | None]
+type LngLat = tuple[float, float]
+
+
+def step(origin: LngLat, target: LngLat, metres: float) -> tuple[LngLat, float]:
+    """Advance towards the target. Returns the new position and the distance left."""
+    scale = math.cos(math.radians(origin[1]))
+    dx = (target[0] - origin[0]) * METRES_PER_DEGREE * scale
+    dy = (target[1] - origin[1]) * METRES_PER_DEGREE
+    distance = math.hypot(dx, dy)
+    if distance <= metres:
+        return target, 0.0
+    ratio = metres / distance
+    return (
+        origin[0] + (target[0] - origin[0]) * ratio,
+        origin[1] + (target[1] - origin[1]) * ratio,
+    ), distance - metres
+
+
+class Simulator:
+    def __init__(self, town: DemoTown) -> None:
+        self.town = town
+        self.rng = random.Random()  # Unlike the seed, movement should differ every time.
+        self.waypoints: dict[uuid.UUID, LngLat] = {}
+        self.next_incident = utcnow() + timedelta(seconds=25)
+
+    async def tick(self) -> None:
+        async with SessionFactory() as db:
+            user = await db.scalar(
+                select(User).where(User.email == simulator_email(self.town.slug))
+            )
+            if user is None or user.organization_id is None:
+                return  # The demo is being reset.
+            await bind_organization(db, user.organization_id)
+            ctx = Context(db, user, frozenset(user.role.permissions), user.organization_id)
+            units: Sequence[Unit] = (
+                await db.execute(
+                    select(Resource, Assignment, Incident)
+                    .outerjoin(
+                        Assignment,
+                        (Assignment.resource_id == Resource.id) & Assignment.ended_at.is_(None),
+                    )
+                    .outerjoin(Incident, Incident.id == Assignment.incident_id)
+                    .where(
+                        Resource.organization_id == ctx.org_id,
+                        Resource.status.in_(
+                            (
+                                ResourceStatus.AVAILABLE,
+                                ResourceStatus.ASSIGNED,
+                                ResourceStatus.ON_SCENE,
+                            )
+                        ),
+                    )
+                )
+            ).all()
+            by_people = set(
+                await db.scalars(
+                    select(Shift.resource_id)
+                    .join(StaffMember, StaffMember.id == Shift.staff_id)
+                    .where(StaffMember.user_id.is_not(None), Shift.ends_at > utcnow())
+                )
+            )
+            arrived = await self._move(ctx, units)
+            for _, assignment, incident in units:
+                if assignment is None or incident is None:
+                    continue
+                if assignment.resource_id not in by_people:
+                    await self._report(ctx, assignment, incident, assignment.id in arrived)
+            await self._demand(ctx)
+
+    async def _move(self, ctx: Context, units: Sequence[Unit]) -> set[uuid.UUID]:
+        moved: list[dict[str, Any]] = []
+        arrived: set[uuid.UUID] = set()
+        for resource, assignment, incident in units:
+            if resource.lng is None or resource.lat is None:
+                continue
+            position = (resource.lng, resource.lat)
+            if assignment is not None and incident is not None:
+                if assignment.status != AssignmentStatus.EN_ROUTE:
+                    continue
+                target, speed = (incident.lng, incident.lat), RESPONSE_METRES
+            else:
+                target = self.waypoints.setdefault(
+                    resource.id, random_position(self.town, self.rng)
+                )
+                speed = PATROL_METRES * (0.35 if resource.kind == "foot_team" else 1)
+            position, left = step(position, target, speed)
+            if assignment is None and left == 0:
+                self.waypoints.pop(resource.id, None)
+            if assignment is not None and left < ARRIVAL_METRES:
+                arrived.add(assignment.id)
+            moved.append({"id": resource.id, "lng": position[0], "lat": position[1]})
+        for item in moved:
+            point = Point(lng=item["lng"], lat=item["lat"])
+            await ctx.db.execute(
+                update(Resource)
+                .where(Resource.id == item["id"])
+                .values(location=incidents.point_expression(point), located_at=utcnow())
+                .execution_options(synchronize_session=False)
+            )
+        await ctx.commit()
+        if moved:
+            await publish(
+                ctx.org_id,
+                Event("resources.moved", {"units": moved}, (Permission.RESOURCES_READ,)),
+            )
+        return arrived
+
+    async def _report(
+        self, ctx: Context, assignment: Assignment, incident: Incident, arrived: bool
+    ) -> None:
+        now, status = utcnow(), assignment.status
+        try:
+            if status == AssignmentStatus.PENDING and self.rng.random() < 0.15:
+                await dispatch.advance(ctx, assignment.id, AssignmentStatus.ACKNOWLEDGED, None)
+            elif status == AssignmentStatus.ACKNOWLEDGED and self.rng.random() < 0.3:
+                await dispatch.advance(ctx, assignment.id, AssignmentStatus.EN_ROUTE, None)
+            elif status == AssignmentStatus.EN_ROUTE and arrived:
+                await dispatch.advance(ctx, assignment.id, AssignmentStatus.ON_SCENE, None)
+            elif (
+                status == AssignmentStatus.ON_SCENE
+                and assignment.arrived_at is not None
+                and now - assignment.arrived_at > timedelta(seconds=90)
+                and self.rng.random() < 0.04
+            ):
+                await dispatch.advance(
+                    ctx, assignment.id, AssignmentStatus.COMPLETED, "Atención terminada."
+                )
+                current = await incidents.get_incident(ctx, incident.id)
+                if current.status == IncidentStatus.IN_PROGRESS:
+                    await incidents.change_status(
+                        ctx,
+                        current.id,
+                        StatusChange(
+                            status=IncidentStatus.RESOLVED,
+                            version=current.version,
+                            reason="Situación normalizada en el lugar.",
+                        ),
+                    )
+        except AppError as error:
+            # A person acted first. Their decision stands.
+            await ctx.db.rollback()
+            logger.info("Skipped %s: %s", incident.code, error.code)
+
+    async def _demand(self, ctx: Context) -> None:
+        if utcnow() < self.next_incident:
+            return
+        self.next_incident = utcnow() + timedelta(seconds=self.rng.uniform(35, 80))
+        rows = (
+            await ctx.db.execute(
+                select(Incident.id, Incident.status)
+                .where(Incident.organization_id == ctx.org_id, Incident.status.in_(OPEN_STATUSES))
+                .order_by(incidents.PRIORITY_ORDER, Incident.reported_at)
+            )
+        ).all()
+        waiting = [
+            row.id
+            for row in rows
+            if row.status in (IncidentStatus.RECEIVED, IncidentStatus.PENDING)
+        ]
+        if len(waiting) >= QUEUE_LIMIT:
+            units = await dispatch.candidates(ctx, waiting[0])
+            if units:
+                await dispatch.assign(ctx, waiting[0], units[0][0].id, None)
+        if len(rows) < MAX_OPEN:
+            await self._create(ctx)
+
+    async def _create(self, ctx: Context) -> None:
+        name = self.rng.choices(
+            [item[0] for item in CATEGORIES], weights=[item[2] for item in CATEGORIES]
+        )[0]
+        choice = self.rng.randrange(3)
+        subcategory = next(item[3][choice] for item in CATEGORIES if item[0] == name)
+        rows = await ctx.db.execute(
+            select(IncidentCategory.name, IncidentCategory.id).where(
+                IncidentCategory.organization_id == ctx.org_id,
+                IncidentCategory.name.in_((name, subcategory)),
+            )
+        )
+        ids = {row.name: row.id for row in rows}
+        lng, lat = random_position(self.town, self.rng)
+        await incidents.create_incident(
+            ctx,
+            IncidentCreate(
+                category_id=ids[name],
+                subcategory_id=ids[subcategory],
+                source=self.rng.choice(list(IncidentSource)),
+                description=DESCRIPTIONS[name][choice],
+                address=random_address(self.rng),
+                location=Point(lng=lng, lat=lat),
+            ),
+        )
+
+
+async def run(simulator: Simulator) -> None:
+    while True:
+        try:
+            await simulator.tick()
+        except Exception:
+            # A reset can remove records mid-tick. The next tick starts clean.
+            logger.exception("Tick failed for %s", simulator.town.slug)
+        await asyncio.sleep(TICK_SECONDS)
+
+
+async def main() -> None:
+    if not get_settings().demo_mode:
+        raise SystemExit("The simulator only runs with DEMO_MODE=true.")
+    async with asyncio.TaskGroup() as group:
+        for town in TOWNS:
+            group.create_task(run(Simulator(town)))
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    asyncio.run(main())
