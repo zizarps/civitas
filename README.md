@@ -35,7 +35,7 @@ cd civitas
 docker compose up --build
 ```
 
-Open <http://localhost:8080> and pick a role on the sign-in page. The towns are invented down to their streets, which the code draws, and so are their people and incidents. A simulator plays the crews. The demo map needs no external service.
+Open <http://localhost:8080> and pick a role on the sign-in page. The map shows real streets of Santiago and Providencia. The people, units and incidents are invented, and none of it comes from those municipalities. A simulator plays the crews. The map needs an internet connection.
 
 Before using it for anything real, read [Deployment](docs/deployment.md).
 
@@ -51,7 +51,7 @@ flowchart LR
   worker -->|retention, demo reset| db
   simulator[Demo simulator] --> db
   simulator --> redis
-  browser -.->|map tiles, outside the demo| tiles[OpenFreeMap]
+  browser -.->|map tiles| tiles[OpenFreeMap]
 ```
 
 A few decisions that shape the code:
@@ -88,8 +88,8 @@ The end-to-end suite covers dispatch seen live from two sessions, role limits, s
 
 ## Status
 
-Version 0.2.0. PDF reports, email and sector editing are not built yet: see the [roadmap](ROADMAP.md).
+Version 0.3.0. PDF reports, email and sector editing are not built yet: see the [roadmap](ROADMAP.md).
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
-Outside the demo, map data © OpenStreetMap contributors, tiles by OpenFreeMap.
+Map data © OpenStreetMap contributors, tiles by OpenFreeMap. The street networks in `backend/app/demo/streets` derive from OpenStreetMap and are available under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), not the MIT license.

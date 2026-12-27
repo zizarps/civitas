@@ -1,6 +1,6 @@
 # ADR 0005: OpenFreeMap as the default base map
 
-Status: accepted, amended in 0.2.0
+Status: accepted, amended in 0.3.0
 
 ## Context
 The map is the core of the operations center. A public repository cannot ship API keys, and anyone must be able to clone and run it.
@@ -10,9 +10,13 @@ Vector tiles from OpenFreeMap (OpenStreetMap data, OpenMapTiles schema), with at
 
 Address search queries the platform's own data (incidents, points of interest, sectors). A public geocoder is not wired in: it would send incident addresses to a third party.
 
-## Amendment: invented towns in the demo
-The demo first placed fictional incidents on real streets with their names hidden. Anyone who knew the city could still recognize it, and fictional incidents would appear to happen at real addresses.
+## Amendment: real streets in the demo
+Version 0.2.0 drew invented towns, so that no fictional incident could appear at a real address. The result looked artificial and hid the part of the product people judge first: the map.
 
-Demo organizations now get a town generated from their name (`backend/app/demo/city.py`): streets, a river or a coast, parks and addresses. The result is always the same for the same name, so every process agrees without storing it. The towns sit in the open Pacific, where no real street can match. Real organizations keep the tile map.
+From 0.3.0 the demo uses the same tile map as everyone else, over Santiago Centro and Providencia. These limits keep the reason for the earlier choice:
 
-The cost is a street generator to maintain, about as large as a module. In return the demo works offline and simulated units follow streets.
+- Incidents sit at street crossings and never carry a house number.
+- Organizations are named after the area and marked as fictional data. Neighborhood councils, schools and clinics have invented names.
+- Street networks are stored in the repository (`backend/app/demo/streets`), so units follow real streets without calling a routing service. `python -m devtools.extract_streets` rebuilds them. They keep the ODbL license of OpenStreetMap.
+
+The cost is that the demo map needs an internet connection. Without one, the plain background applies as it does everywhere else. One-way streets are not modelled.

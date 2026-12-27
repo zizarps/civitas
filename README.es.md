@@ -35,7 +35,7 @@ cd civitas
 docker compose up --build
 ```
 
-Abre <http://localhost:8080> y elige un rol en la página de ingreso. Las ciudades son inventadas hasta en sus calles, que dibuja el propio código, igual que sus habitantes e incidentes. Un simulador hace de patrullas. El mapa de la demostración no necesita servicios externos.
+Abre <http://localhost:8080> y elige un rol en la página de ingreso. El mapa muestra calles reales de Santiago y Providencia. Las personas, unidades e incidentes son inventados, y nada proviene de esas municipalidades. Un simulador hace de patrullas. El mapa necesita conexión a internet.
 
 Antes de usarla con datos reales, lee la [guía de despliegue](docs/deployment.md) (en inglés).
 
@@ -57,8 +57,8 @@ La guía para trabajar sin contenedores está en [docs/development.md](docs/deve
 
 ## Estado
 
-Versión 0.2.0. Los informes PDF, el correo y la edición de sectores aún no están construidos: ver la [hoja de ruta](ROADMAP.md).
+Versión 0.3.0. Los informes PDF, el correo y la edición de sectores aún no están construidos: ver la [hoja de ruta](ROADMAP.md).
 
 [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Cambios](CHANGELOG.md) · [Licencia MIT](LICENSE)
 
-Fuera de la demostración, datos del mapa © colaboradores de OpenStreetMap, teselas de OpenFreeMap.
+Datos del mapa © colaboradores de OpenStreetMap, teselas de OpenFreeMap. Las redes de calles de `backend/app/demo/streets` derivan de OpenStreetMap y se distribuyen bajo la [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), no bajo la licencia MIT.

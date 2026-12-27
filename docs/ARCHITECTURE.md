@@ -20,7 +20,7 @@ CIVITAS is a modular monolith: one API process, one database, one web applicatio
 | `notifications` | Inbox and preferences |
 | `audit` | Append-only log |
 
-`backend/app/demo` contains the invented towns, their fictional data and the simulator. It calls the same services as the API, so it cannot bypass a rule.
+`backend/app/demo` contains the fictional organizations, the street networks they use and the simulator. It calls the same services as the API, so it cannot bypass a rule.
 
 ### A request
 
@@ -45,7 +45,7 @@ An event is lost if the process dies between the commit and the publish. Screens
 
 `src/map/MapView.tsx` wraps MapLibre. Priority marks, unit codes and labels are drawn on a canvas when needed, so the data layers need no font server and still work if the base map is down.
 
-Demo towns have no tiles: `GET /geo/base-map` returns their streets as GeoJSON and `src/map/town.ts` styles them ([ADR 0005](adr/0005-base-map.md)).
+Demo incidents and units follow the streets in `backend/app/demo/streets`, extracted from OpenStreetMap ([ADR 0005](adr/0005-base-map.md)).
 
 Priority always has a shape as well as a colour: triangle, diamond, square, circle.
 

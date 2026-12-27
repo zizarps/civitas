@@ -2,6 +2,25 @@
 
 This project follows [Semantic Versioning](https://semver.org) and the [Keep a Changelog](https://keepachangelog.com) format.
 
+## [0.3.0] - 2026-12-26
+
+### Changed
+
+- The demo runs over the real streets of Santiago Centro and Providencia, with invented people and events. Incidents sit at crossings, never at house numbers
+- The light map shows parks, buildings and road classes. The dark map uses the colours of the interface
+
+### Fixed
+
+- Stray scrollbars around the tabs of the incident queue in narrow windows
+
+### Removed
+
+- The invented towns and `GET /geo/base-map`
+
+### Upgrading
+
+- Demo installations: run `python -m app.cli reset-demo`.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added
