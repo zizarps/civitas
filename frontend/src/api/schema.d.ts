@@ -929,26 +929,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/geo/base-map": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Base Map
-         * @description Streets and landscape of an invented town. Null where the real cartography applies.
-         */
-        get: operations["base_map"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/geo/incidents": {
         parameters: {
             query?: never;
@@ -4644,26 +4624,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeatureCollection"];
-                };
-            };
-        };
-    };
-    base_map: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FeatureCollection"] | null;
                 };
             };
         };

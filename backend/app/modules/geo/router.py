@@ -10,9 +10,7 @@ from sqlalchemy import func, select, text
 from app.core.context import Context, require
 from app.core.db import utcnow
 from app.core.permissions import Permission as P
-from app.demo.city import city
 from app.modules.geo.models import PointOfInterest, Sector
-from app.modules.identity.models import Organization
 from app.modules.incidents.models import Incident
 from app.modules.incidents.router import CanRead, Filter
 from app.modules.incidents.service import visible
@@ -71,17 +69,6 @@ async def sectors(ctx: CanSeeMap) -> FeatureCollection:
             )
             for row_id, name, code, geometry in rows
         ]
-    )
-
-
-@router.get("/base-map")
-async def base_map(ctx: CanSeeMap) -> FeatureCollection | None:
-    """Streets and landscape of an invented town. Null where the real cartography applies."""
-    organization = await ctx.db.get_one(Organization, ctx.org_id)
-    if not organization.is_demo:
-        return None
-    return FeatureCollection(
-        features=[Feature.model_validate(item) for item in city(organization.slug).features()]
     )
 
 

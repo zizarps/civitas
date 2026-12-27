@@ -3,7 +3,7 @@
  "info": {
   "title": "CIVITAS API",
   "description": "Municipal public safety and community operations management.",
-  "version": "0.2.0"
+  "version": "0.3.0"
  },
  "paths": {
   "/api/v1/meta": {
@@ -3134,36 +3134,6 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/FeatureCollection"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/v1/geo/base-map": {
-   "get": {
-    "tags": [
-     "geo"
-    ],
-    "summary": "Base Map",
-    "description": "Streets and landscape of an invented town. Null where the real cartography applies.",
-    "operationId": "base_map",
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "anyOf": [
-          {
-           "$ref": "#/components/schemas/FeatureCollection"
-          },
-          {
-           "type": "null"
-          }
-         ],
-         "title": "Response Base Map"
         }
        }
       }

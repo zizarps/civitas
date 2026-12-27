@@ -93,7 +93,7 @@ class _Seeder:
                 slug=self.town.slug,
                 center_lng=self.town.lng,
                 center_lat=self.town.lat,
-                zoom=13.2,
+                zoom=13.6,
                 is_demo=True,
             )
         )
@@ -101,9 +101,7 @@ class _Seeder:
         users = await self._users()
         sectors = [
             Sector(organization_id=self.org_id, name=name, code=f"S{number}", geom=_wkt(polygon))
-            for number, (name, polygon) in enumerate(
-                zip(self.town.sectors, self.city.sectors(), strict=True), 1
-            )
+            for number, (name, polygon) in enumerate(self.city.sectors.items(), 1)
         ]
         self.db.add_all(sectors)
         for name, kind in POINTS_OF_INTEREST:

@@ -1,6 +1,6 @@
 [project]
 name = "civitas-backend"
-version = "0.2.0"
+version = "0.3.0"
 description = "CIVITAS API: municipal public safety and community operations"
 requires-python = ">=3.14"
 license = "MIT"

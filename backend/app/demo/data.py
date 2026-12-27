@@ -1,4 +1,4 @@
-"""Fictional content for the public demo. Names, addresses and events are invented."""
+"""Fictional content for the public demo. People and events are invented; the streets are real."""
 
 from dataclasses import dataclass
 
@@ -11,35 +11,14 @@ class DemoTown:
     name: str
     lng: float
     lat: float
-    coastal: bool
-    sectors: tuple[str, ...]
     units: int
     history_per_day: float
 
 
-# Both towns sit in the open Pacific, hundreds of kilometres from the coast, so that no
-# position can be mistaken for a real place. app/demo/city.py draws their streets.
+# Named after the area, not after its municipality: nothing here comes from that institution.
 TOWNS = (
-    DemoTown(
-        "valle-aurora",
-        "Municipalidad de Valle Aurora",
-        -81.4000,
-        -35.4000,
-        False,
-        ("Estación", "Centro Cívico", "Las Acequias", "Los Avellanos", "Parque Sur", "El Molino"),
-        10,
-        8.0,
-    ),
-    DemoTown(
-        "puerto-lenga",
-        "Municipalidad de Puerto Lenga",
-        -82.6000,
-        -36.6000,
-        True,
-        ("Costanera", "Plaza Vieja", "Alto Lenga", "Los Coigües", "Santa Emilia", "La Vega"),
-        5,
-        3.0,
-    ),
+    DemoTown("santiago-centro", "Santiago Centro", -70.6510, -33.4500, 10, 8.0),
+    DemoTown("providencia", "Providencia", -70.6090, -33.4310, 5, 3.0),
 )
 
 CATEGORIES: tuple[tuple[str, Priority, float, tuple[str, ...]], ...] = (
@@ -114,37 +93,14 @@ DESCRIPTIONS: dict[str, tuple[str, ...]] = {
     ),
 }
 
-AVENUES = (
-    "Av. Los Aromos",
-    "Av. Presidente Aurora",
-    "Av. Estación Norte",
-    "Av. Cuatro Acequias",
-    "Av. del Valle",
-    "Av. Las Bandurrias",
-    "Av. Circunvalación",
-    "Av. El Sauzal",
-    "Av. Los Castaños",
-    "Av. Las Camelias",
-    "Av. Puente Viejo",
-    "Av. La Greda",
-    "Av. Tres Esquinas",
-    "Av. Los Copihues",
-)
-
-STREET_WORDS = (
-    *("El Boldo", "Las Tejas", "Molino Viejo", "Las Rosas", "El Quillay", "Los Maitenes"),
-    *("Los Canelos", "El Peumo", "Las Araucarias", "Los Arrayanes", "El Litre", "Los Ulmos"),
-    *("Las Lengas", "Los Radales", "El Tineo", "Las Pataguas", "Los Mañíos", "El Avellano"),
-    *("Las Quilas", "El Notro", "Las Fucsias", "Los Lirios", "Las Violetas", "Los Jazmines"),
-    *("Las Dalias", "El Romero", "La Menta", "Los Cardos", "Las Amapolas", "El Trébol"),
-    *("Los Zorzales", "Las Loicas", "El Chercán", "Los Queltehues", "Las Tencas", "El Tiuque"),
-    *("Las Garzas", "Los Chincoles", "El Picaflor", "Las Golondrinas", "El Pidén", "Los Choroyes"),
-    *("El Herrero", "Los Carpinteros", "Las Tejedoras", "El Alfarero", "Los Panaderos"),
-    *("El Arriero", "Las Lavanderas", "Los Talabarteros", "El Relojero", "Los Canteros"),
-    *("La Noria", "El Granero", "La Trilla", "El Parrón", "La Vertiente", "El Remanso"),
-    *("La Quebrada", "El Mirador", "Las Lomas", "El Estero", "Los Guijarros", "La Pirca"),
-    *("El Durazno", "Los Ciruelos", "Las Higueras", "El Membrillo", "Los Nogales", "El Olivo"),
-    *("Los Cerezos", "El Granado", "Las Moras", "El Naranjo", "Los Almendros", "El Laurel"),
+# Invented, so that no real neighbourhood council appears to have asked for anything.
+NEIGHBORHOODS = (
+    "Los Aromos del Sur",
+    "Las Tejas Rojas",
+    "Cuatro Acequias",
+    "El Parrón Viejo",
+    "Molino del Alba",
+    "Las Bandurrias",
 )
 
 CLOSING_REASONS = (
@@ -176,12 +132,10 @@ STAFF = (
 )
 
 POINTS_OF_INTEREST = (
-    ("Edificio consistorial", "municipal"),
-    ("Consultorio Las Acequias", "health"),
-    ("Escuela República del Valle", "school"),
-    ("Liceo Bicentenario Aurora", "school"),
-    ("Sede vecinal Los Avellanos", "community"),
-    ("Centro del adulto mayor", "community"),
-    ("Compañía de Bomberos N.° 2", "emergency"),
-    ("Parque Sur", "park"),
+    ("Oficina municipal de la demostración", "municipal"),
+    ("Consultorio Las Bandurrias", "health"),
+    ("Escuela Molino del Alba", "school"),
+    ("Liceo Cuatro Acequias", "school"),
+    ("Sede vecinal Las Tejas Rojas", "community"),
+    ("Centro de mayores Los Aromos", "community"),
 )

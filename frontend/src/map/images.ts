@@ -78,10 +78,8 @@ function drawUnit(code: string, status: string) {
   return context
 }
 
-function drawLabel(text: string, style: string) {
-  const strong = style === 'strong'
-  const size = strong ? 13 : style === 'street' ? 11 : 12
-  const font = `${strong ? 600 : 500} ${size}px ${FONT}`
+function drawLabel(text: string, strong: boolean) {
+  const font = `${strong ? 600 : 500} ${strong ? 13 : 12}px ${FONT}`
   const context = canvas(textWidth(text, font) + 10, 20)
   context.font = font
   context.lineJoin = 'round'
@@ -106,7 +104,7 @@ export function installImages(map: MapLibre) {
           ? drawCluster(first, Number(second))
           : kind === 'unit'
             ? drawUnit(first, second)
-            : drawLabel(first, kind === 'street' ? kind : second)
+            : drawLabel(first, second === 'strong')
     const { width, height } = context.canvas
     map.addImage(id, context.getImageData(0, 0, width, height), { pixelRatio: RATIO })
   })

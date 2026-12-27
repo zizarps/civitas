@@ -10,7 +10,7 @@ test('a request is registered, referred, resolved and rated', async ({ page }) =
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Asunto').fill(subject)
   await dialog.getByLabel('Descripción').fill('La esquina queda a oscuras.')
-  await dialog.getByLabel('Sector').selectOption({ label: 'Centro Cívico' })
+  await dialog.getByLabel('Sector').selectOption({ label: 'Centro Histórico' })
   await dialog.getByRole('button', { name: 'Registrar solicitud' }).click()
 
   const panel = page.getByRole('article', { name: /^Solicitud SOL-/ })

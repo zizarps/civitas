@@ -6,7 +6,6 @@ import pytest
 from app.demo.city import City, city
 from app.demo.data import TOWNS
 from app.demo.simulator import advance
-from tests.conftest import Tenant
 
 
 @pytest.fixture(params=[town.slug for town in TOWNS])
@@ -14,8 +13,12 @@ def place(request: pytest.FixtureRequest) -> City:
     return city(request.param)
 
 
-def test_every_process_draws_the_same_town(place: City):
-    assert City(place.town).features() == place.features()
+def test_addresses_are_crossings_inside_the_sectors(place: City):
+    assert len(place.sectors) == 6
+    assert len(place.crossings) > 200
+    for spot in place.crossings:
+        # A house number would point at a real home.
+        assert " con " in spot.address
 
 
 def test_routes_follow_streets_and_reach_the_destination(place: City):
@@ -45,8 +48,6 @@ def test_units_advance_the_given_distance_and_arrive(place: City):
     assert total <= travelled < total + 51
 
 
-async def test_real_municipalities_keep_the_real_map(town: Tenant):
-    client = await town.as_("operator")
-    response = await client.get("/geo/base-map")
-    assert response.status_code == 200
-    assert response.json() is None
+def test_every_sector_has_addresses(place: City):
+    found = {name: place.spot_in(name, random.Random(6)).address for name in place.sectors}
+    assert len(set(found.values())) == len(place.sectors)

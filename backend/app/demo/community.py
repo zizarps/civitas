@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import utcnow
 from app.demo.city import city
+from app.demo.data import NEIGHBORHOODS
 from app.modules.community.models import (
     Commitment,
     CommunityOrganization,
@@ -197,15 +198,15 @@ async def seed_community(
     organizations = [
         CommunityOrganization(
             organization_id=org_id,
-            name=template.format(sector.name),
+            name=template.format(name),
             kind=kind,
             sector_id=sector.id,
             contact=f"contacto{number}@{slug}.example",
         )
-        for number, (sector, (kind, template)) in enumerate(
+        for number, (sector, name, (kind, template)) in enumerate(
             [
-                (sector, item)
-                for index, sector in enumerate(sectors)
+                (sector, name, item)
+                for index, (sector, name) in enumerate(zip(sectors, NEIGHBORHOODS, strict=True))
                 for item in (KIND_NAMES[0], KIND_NAMES[1 + index % 3])
             ],
             1,
@@ -252,7 +253,7 @@ async def seed_community(
             topic=topic,
             subject=subject,
             description=description,
-            address=town.spot(rng).address,
+            address=town.spot_in(sectors[sector_index].name, rng).address,
             sector_id=sectors[sector_index].id,
             community_organization_id=organizations[sector_index * 2 + rng.randrange(2)].id
             if rng.random() < 0.6
@@ -319,9 +320,9 @@ async def seed_community(
                 kind=meeting_kind,
                 title=title,
                 starts_at=day(offset, hour),
-                place=f"Sede vecinal {sector.name}"
+                place=f"Sede vecinal {NEIGHBORHOODS[index % len(sectors)]}"
                 if meeting_kind == MeetingKind.MEETING
-                else f"Plaza de {sector.name}",
+                else f"Plaza en {sector.name}",
                 sector_id=sector.id,
                 community_organization_id=organizations[(index % len(sectors)) * 2].id,
                 attendance=attendance,
