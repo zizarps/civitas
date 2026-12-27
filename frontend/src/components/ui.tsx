@@ -204,7 +204,7 @@ export function Tabs<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="flex gap-1 overflow-x-auto border-b border-line px-2"
+      className="flex overflow-x-auto overflow-y-hidden border-b border-line px-2 [scrollbar-width:none]"
     >
       {items.map((item) => (
         <button
@@ -212,7 +212,7 @@ export function Tabs<T extends string>({
           type="button"
           aria-pressed={value === item.id}
           onClick={() => onChange(item.id)}
-          className={`-mb-px h-10 border-b-2 px-2 whitespace-nowrap ${value === item.id ? 'border-accent font-semibold' : 'border-transparent text-muted hover:text-ink'}`}
+          className={`h-10 border-b-2 px-2 whitespace-nowrap ${value === item.id ? 'border-accent font-semibold' : 'border-transparent text-muted hover:text-ink'}`}
         >
           {item.label}
           {item.count !== undefined && <span className="ml-1.5 text-muted">{item.count}</span>}
