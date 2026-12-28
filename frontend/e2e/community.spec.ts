@@ -64,7 +64,11 @@ test('a recurring problem leads to its requests, and an auditor cannot change th
   await enterAs(page, 'Auditor')
   await openModule(page, 'Comunidad')
   await page.getByRole('button', { name: 'Problemas recurrentes' }).click()
-  const problem = page.locator('tbody tr').first()
+  // The previous table stays for an instant, so wait for the one with this column.
+  const problems = page
+    .getByRole('table')
+    .filter({ has: page.getByRole('columnheader', { name: 'Sin resolver' }) })
+  const problem = problems.locator('tbody tr').first()
   const total = await problem.getByRole('cell').nth(2).innerText()
   await problem.getByRole('button').click()
   await expect(page).toHaveURL(/tema=/)
