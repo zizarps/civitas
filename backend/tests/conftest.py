@@ -108,8 +108,16 @@ def database() -> Iterator[None]:
 
     async def reset() -> None:
         async with owner_session() as db:
+            # Where one role owns everything, PostGIS's own tables must survive the reset.
             tables = await db.scalars(
-                text("SELECT tablename FROM pg_tables WHERE tableowner = current_user")
+                text(
+                    "SELECT c.relname FROM pg_class c "
+                    "WHERE c.relkind IN ('r', 'p') "
+                    "AND c.relnamespace = 'public'::regnamespace "
+                    "AND NOT EXISTS (SELECT 1 FROM pg_depend d "
+                    "WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid "
+                    "AND d.deptype = 'e')"
+                )
             )
             for table in tables.all():
                 await db.execute(text(f'DROP TABLE "{table}" CASCADE'))
