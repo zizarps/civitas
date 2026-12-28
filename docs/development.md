@@ -1,6 +1,6 @@
 # Development
 
-You need Python 3.14, Node 24, and PostgreSQL 17 with PostGIS. Redis is optional: a small in-memory substitute is included.
+You need Python 3.14 or newer, Node 24 or newer, and PostgreSQL 17 with PostGIS. CI and the Docker images use Python 3.15 and Node 26. Redis is optional: a small in-memory substitute is included.
 
 ## Database
 
