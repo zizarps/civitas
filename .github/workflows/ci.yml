@@ -53,7 +53,10 @@ jobs:
           TEST_REDIS_URL: redis://127.0.0.1:6379/0
       - name: The exported OpenAPI document is current
         run: python -m app.cli export-openapi ../docs/openapi.json && git diff --exit-code ../docs/openapi.json
-      - run: pip-audit --skip-editable
+      # CVE-2026-137940: a crash in Pillow's ImageMath, with no fixed release yet. Pillow comes
+      # with ReportLab, and CIVITAS neither calls ImageMath nor opens images with it.
+      # Remove the exception once a fixed Pillow is out.
+      - run: pip-audit --skip-editable --ignore-vuln CVE-2026-137940
 
   frontend:
     runs-on: ubuntu-latest

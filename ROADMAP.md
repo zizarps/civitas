@@ -22,6 +22,7 @@ Each phase ends with something that runs and is tested.
 - Two-factor authentication
 - Transactional outbox for events
 - Locked backend dependencies
+- Remove the audit exception for CVE-2026-137940 when Pillow publishes a fix
 
 ## Out of scope
 
