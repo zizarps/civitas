@@ -27,6 +27,7 @@ from app.modules.identity.router import router as identity
 from app.modules.incidents.router import router as incidents
 from app.modules.notifications.router import router as notifications
 from app.modules.operations.router import router as operations
+from app.modules.organizations.router import router as organizations
 from app.modules.resources.router import router as resources
 from app.modules.shifts.router import router as shifts
 
@@ -116,6 +117,7 @@ def create_app() -> FastAPI:
 
     for router in (
         identity,
+        organizations,
         operations,
         incidents,
         dispatch,

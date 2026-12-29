@@ -2,8 +2,6 @@
 
 from dataclasses import dataclass
 
-from app.modules.incidents.models import Priority
-
 
 @dataclass(frozen=True)
 class DemoTown:
@@ -21,44 +19,15 @@ TOWNS = (
     DemoTown("providencia", "Providencia", -70.6090, -33.4310, 5, 3.0),
 )
 
-CATEGORIES: tuple[tuple[str, Priority, float, tuple[str, ...]], ...] = (
-    (
-        "Ruidos molestos",
-        Priority.LOW,
-        0.26,
-        ("Fiesta o reunión", "Obra fuera de horario", "Alarma"),
-    ),
-    (
-        "Convivencia vecinal",
-        Priority.MEDIUM,
-        0.17,
-        ("Conflicto entre vecinos", "Mascotas", "Comercio"),
-    ),
-    (
-        "Tránsito",
-        Priority.HIGH,
-        0.20,
-        ("Vehículo mal estacionado", "Colisión sin lesionados", "Semáforo apagado"),
-    ),
-    (
-        "Infraestructura pública",
-        Priority.MEDIUM,
-        0.18,
-        ("Luminaria apagada", "Bache", "Señalética dañada"),
-    ),
-    (
-        "Asistencia comunitaria",
-        Priority.HIGH,
-        0.12,
-        ("Persona mayor sola", "Orientación", "Persona desorientada"),
-    ),
-    (
-        "Emergencia",
-        Priority.CRITICAL,
-        0.07,
-        ("Principio de incendio", "Caída de árbol", "Fuga de agua mayor"),
-    ),
-)
+# How often each standard category is reported.
+WEIGHTS = {
+    "Ruidos molestos": 0.26,
+    "Convivencia vecinal": 0.17,
+    "Tránsito": 0.20,
+    "Infraestructura pública": 0.18,
+    "Asistencia comunitaria": 0.12,
+    "Emergencia": 0.07,
+}
 
 DESCRIPTIONS: dict[str, tuple[str, ...]] = {
     "Ruidos molestos": (

@@ -7,7 +7,7 @@ from datetime import timedelta
 from typing import Annotated, Any
 
 from fastapi import Depends, Request
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import events
@@ -18,7 +18,7 @@ from app.core.permissions import Permission
 from app.core.security import hash_token
 from app.core.tenancy import TenantMixin
 from app.modules.audit.models import AuditLog
-from app.modules.identity.models import User, UserSession
+from app.modules.identity.models import Organization, User, UserSession
 
 SESSION_COOKIE = "civitas_session"
 
@@ -85,18 +85,20 @@ async def resolve_session(db: AsyncSession, token: str | None) -> UserSession | 
     if not token:
         return None
     now = utcnow()
-    session = (
+    return (
         await db.execute(
-            select(UserSession).where(
+            select(UserSession)
+            .join(User, User.id == UserSession.user_id)
+            .outerjoin(Organization, Organization.id == User.organization_id)
+            .where(
                 UserSession.token_hash == hash_token(token),
                 UserSession.revoked_at.is_(None),
                 UserSession.expires_at > now,
+                User.is_active,
+                or_(User.organization_id.is_(None), Organization.is_active),
             )
         )
     ).scalar_one_or_none()
-    if session is None or not session.user.is_active:
-        return None
-    return session
 
 
 def origin_allowed(origin: str | None) -> bool:
@@ -124,19 +126,21 @@ async def get_context(request: Request, db: Annotated[AsyncSession, Depends(get_
 CurrentContext = Annotated[Context, Depends(get_context)]
 
 
-def require(*permissions: Permission) -> Callable[..., Awaitable[Context]]:
-    """Route dependency: the caller holds at least one permission, within a tenant."""
+def require(*permissions: Permission, tenant: bool = True) -> Callable[..., Awaitable[Context]]:
+    """Route dependency: the caller holds at least one permission, by default within a tenant."""
 
     async def dependency(request: Request, ctx: CurrentContext) -> Context:
         ctx.ensure(*permissions)
-        _ = ctx.org_id
+        if tenant:
+            _ = ctx.org_id
         if (
             get_settings().demo_mode
             and request.method not in ("GET", "HEAD")
             and _LOCKED_IN_DEMO.intersection(permissions)
         ):
             raise Forbidden(
-                "demo_read_only", "Las cuentas y categorías son de solo lectura en la demostración."
+                "demo_read_only",
+                "Las cuentas y la configuración son de solo lectura en la demostración.",
             )
         return ctx
 

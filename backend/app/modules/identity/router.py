@@ -22,7 +22,6 @@ router = APIRouter(tags=["identity"])
 Password = Annotated[SecretStr, Field(min_length=12, max_length=128)]
 CanReadUsers = Annotated[Context, Depends(require(P.USERS_READ))]
 CanManageUsers = Annotated[Context, Depends(require(P.USERS_MANAGE))]
-IsPlatform = Annotated[Context, Depends(require(P.PLATFORM_MANAGE))]
 
 
 class LoginInput(Input):
@@ -98,7 +97,7 @@ class SessionOut(Schema):
     is_current: bool
 
 
-async def _me(ctx: Context) -> Me:
+async def profile(ctx: Context) -> Me:
     organization = (
         await ctx.db.get(Organization, ctx.organization_id) if ctx.organization_id else None
     )
@@ -138,7 +137,16 @@ async def login(
     organization_id = user.organization_id
     if organization_id is None:
         organization_id = await db.scalar(
-            select(Organization.id).order_by(Organization.name).limit(1)
+            select(Organization.id)
+            .order_by(Organization.is_active.desc(), Organization.name)
+            .limit(1)
+        )
+    elif not await db.scalar(
+        select(Organization.is_active).where(Organization.id == organization_id)
+    ):
+        raise Forbidden(
+            "organization_inactive",
+            "Tu municipio está desactivado. Consulta a quien administra la plataforma.",
         )
     token, now = new_token(), utcnow()
     session = UserSession(
@@ -165,7 +173,7 @@ async def login(
         samesite="strict",
         path="/api",
     )
-    return await _me(ctx)
+    return await profile(ctx)
 
 
 @router.post("/auth/logout", status_code=204)
@@ -181,7 +189,7 @@ async def logout(ctx: CurrentContext, response: Response) -> None:
 
 @router.get("/auth/me")
 async def me(ctx: CurrentContext) -> Me:
-    return await _me(ctx)
+    return await profile(ctx)
 
 
 @router.post("/auth/password", status_code=204)
@@ -196,28 +204,6 @@ async def change_password(ctx: CurrentContext, body: PasswordChange) -> None:
     if ctx.organization_id:
         ctx.audit("auth.password_changed", "user", ctx.user.id)
     await ctx.commit()
-
-
-@router.get("/organizations")
-async def list_organizations(ctx: IsPlatform) -> list[OrganizationOut]:
-    rows = await ctx.db.scalars(select(Organization).order_by(Organization.name))
-    return [OrganizationOut.model_validate(row) for row in rows]
-
-
-@router.post("/organizations/{organization_id}/enter")
-async def enter_organization(ctx: IsPlatform, organization_id: uuid.UUID) -> Me:
-    if await ctx.db.get(Organization, organization_id) is None:
-        raise NotFound
-    await ctx.db.execute(
-        update(UserSession)
-        .where(UserSession.id == ctx.session_id)
-        .values(organization_id=organization_id)
-    )
-    await bind_organization(ctx.db, organization_id)
-    ctx.organization_id = organization_id
-    ctx.audit("platform.organization_entered", "organization", organization_id)
-    await ctx.commit()
-    return await _me(ctx)
 
 
 @router.get("/roles")
@@ -280,22 +266,36 @@ async def _user(ctx: Context, user_id: uuid.UUID) -> User:
     return user
 
 
-@router.post("/users", status_code=201)
-async def create_user(ctx: CanManageUsers, body: UserCreate) -> UserOut:
-    role = await _role(ctx, body.role_id)
-    email = body.email.lower()
+async def new_account(
+    ctx: Context, role: Role, *, email: str, full_name: str, password: SecretStr, field: str
+) -> User:
+    """Adds an account to the current organization. The caller records and commits it."""
+    email = email.lower()
     if await ctx.db.scalar(select(User.id).where(User.email == email)):
-        raise Conflict("duplicate_email", "Ese correo ya tiene una cuenta.")
+        raise Conflict("duplicate_email", "Ese correo ya tiene una cuenta.", {"field": field})
     user = User(
         organization_id=ctx.org_id,
-        role_id=role.id,
         role=role,
         email=email,
-        full_name=body.full_name,
-        password_hash=hash_password(body.password.get_secret_value()),
+        full_name=full_name,
+        password_hash=hash_password(password.get_secret_value()),
     )
     ctx.db.add(user)
     await ctx.db.flush()
+    return user
+
+
+@router.post("/users", status_code=201)
+async def create_user(ctx: CanManageUsers, body: UserCreate) -> UserOut:
+    role = await _role(ctx, body.role_id)
+    user = await new_account(
+        ctx,
+        role,
+        email=body.email,
+        full_name=body.full_name,
+        password=body.password,
+        field="email",
+    )
     ctx.audit("user.created", "user", user.id, role=role.key)
     await ctx.commit()
     return UserOut.model_validate(user)

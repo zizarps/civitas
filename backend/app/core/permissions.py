@@ -32,6 +32,7 @@ class Permission(StrEnum):
 P = Permission
 
 SUPERADMIN = "superadmin"
+MUNICIPAL_ADMIN = "municipal_admin"
 
 _OPERATOR = {
     P.OPERATIONS_READ,
@@ -55,7 +56,7 @@ _SUPERVISOR = _OPERATOR | {
 
 DEFAULT_ROLES: dict[str, tuple[str, set[Permission]]] = {
     SUPERADMIN: ("Superadministrador", set(P) - {P.INCIDENTS_READ_ASSIGNED}),
-    "municipal_admin": (
+    MUNICIPAL_ADMIN: (
         "Administrador municipal",
         set(P) - {P.PLATFORM_MANAGE, P.INCIDENTS_READ_ASSIGNED},
     ),

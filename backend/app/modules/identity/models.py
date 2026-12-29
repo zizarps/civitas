@@ -19,6 +19,8 @@ class Organization(IdMixin, Base):
     center_lat: Mapped[float]
     zoom: Mapped[float] = mapped_column(default=13)
     is_demo: Mapped[bool] = mapped_column(default=False)
+    # When inactive its accounts cannot sign in. Its records are kept.
+    is_active: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
 

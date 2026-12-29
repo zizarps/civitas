@@ -22,12 +22,13 @@ from app.core.events import Event, publish
 from app.core.permissions import Permission
 from app.core.schemas import Point
 from app.demo.city import City, LngLat, city
-from app.demo.data import CATEGORIES, DESCRIPTIONS, TOWNS, DemoTown
+from app.demo.data import DESCRIPTIONS, TOWNS, WEIGHTS, DemoTown
 from app.demo.seed import simulator_email
 from app.modules.dispatch import service as dispatch
 from app.modules.dispatch.models import Assignment, AssignmentStatus
 from app.modules.identity.models import User
 from app.modules.incidents import service as incidents
+from app.modules.incidents.defaults import STANDARD_CATEGORIES
 from app.modules.incidents.models import (
     OPEN_STATUSES,
     Incident,
@@ -228,11 +229,11 @@ class Simulator:
             await self._create(ctx)
 
     async def _create(self, ctx: Context) -> None:
-        name = self.rng.choices(
-            [item[0] for item in CATEGORIES], weights=[item[2] for item in CATEGORIES]
-        )[0]
+        name = self.rng.choices(list(WEIGHTS), weights=list(WEIGHTS.values()))[0]
         choice = self.rng.randrange(3)
-        subcategory = next(item[3][choice] for item in CATEGORIES if item[0] == name)
+        subcategory = next(
+            children[choice] for item, _, children in STANDARD_CATEGORIES if item == name
+        )
         rows = await ctx.db.execute(
             select(IncidentCategory.name, IncidentCategory.id).where(
                 IncidentCategory.organization_id == ctx.org_id,

@@ -3,7 +3,7 @@
  "info": {
   "title": "CIVITAS API",
   "description": "Municipal public safety and community operations management.",
-  "version": "0.6.0"
+  "version": "0.7.0"
  },
  "paths": {
   "/api/v1/meta": {
@@ -148,74 +148,6 @@
     "responses": {
      "204": {
       "description": "Successful Response"
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/v1/organizations": {
-   "get": {
-    "tags": [
-     "identity"
-    ],
-    "summary": "List Organizations",
-    "operationId": "list_organizations",
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "items": {
-          "$ref": "#/components/schemas/OrganizationOut"
-         },
-         "type": "array",
-         "title": "Response List Organizations"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/v1/organizations/{organization_id}/enter": {
-   "post": {
-    "tags": [
-     "identity"
-    ],
-    "summary": "Enter Organization",
-    "operationId": "enter_organization",
-    "parameters": [
-     {
-      "name": "organization_id",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "format": "uuid",
-       "title": "Organization Id"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Me"
-        }
-       }
-      }
      },
      "422": {
       "description": "Validation Error",
@@ -445,6 +377,168 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/organizations": {
+   "get": {
+    "tags": [
+     "organizations"
+    ],
+    "summary": "List Organizations",
+    "operationId": "list_organizations",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/OrganizationSummary"
+         },
+         "type": "array",
+         "title": "Response List Organizations"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "organizations"
+    ],
+    "summary": "Create Organization",
+    "description": "Ready to work: with someone who can sign in and, if wanted, the usual categories.",
+    "operationId": "create_organization",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrganizationCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrganizationOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/organizations/{organization_id}": {
+   "patch": {
+    "tags": [
+     "organizations"
+    ],
+    "summary": "Update Organization",
+    "description": "A municipality changes its own settings. Only the platform touches others.",
+    "operationId": "update_organization",
+    "parameters": [
+     {
+      "name": "organization_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Organization Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrganizationUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrganizationOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/organizations/{organization_id}/enter": {
+   "post": {
+    "tags": [
+     "organizations"
+    ],
+    "summary": "Enter Organization",
+    "operationId": "enter_organization",
+    "parameters": [
+     {
+      "name": "organization_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Organization Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -5264,6 +5358,37 @@
     ],
     "title": "FeatureCollection"
    },
+   "FirstAdministrator": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+     },
+     "full_name": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Full Name"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 12,
+      "format": "password",
+      "title": "Password",
+      "writeOnly": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "email",
+     "full_name",
+     "password"
+    ],
+    "title": "FirstAdministrator"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -6446,6 +6571,52 @@
     ],
     "title": "NotificationOut"
    },
+   "OrganizationCreate": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "timezone": {
+      "type": "string",
+      "enum": [
+       "America/Santiago",
+       "America/Punta_Arenas",
+       "Pacific/Easter"
+      ],
+      "title": "Timezone",
+      "default": "America/Santiago"
+     },
+     "center": {
+      "$ref": "#/components/schemas/Point"
+     },
+     "zoom": {
+      "type": "number",
+      "maximum": 18.0,
+      "minimum": 8.0,
+      "title": "Zoom"
+     },
+     "standard_categories": {
+      "type": "boolean",
+      "title": "Standard Categories",
+      "default": true
+     },
+     "administrator": {
+      "$ref": "#/components/schemas/FirstAdministrator"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "center",
+     "zoom",
+     "administrator"
+    ],
+    "title": "OrganizationCreate"
+   },
    "OrganizationKind": {
     "type": "string",
     "enum": [
@@ -6495,6 +6666,144 @@
      "zoom"
     ],
     "title": "OrganizationOut"
+   },
+   "OrganizationSummary": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "timezone": {
+      "type": "string",
+      "title": "Timezone"
+     },
+     "center_lng": {
+      "type": "number",
+      "title": "Center Lng"
+     },
+     "center_lat": {
+      "type": "number",
+      "title": "Center Lat"
+     },
+     "zoom": {
+      "type": "number",
+      "title": "Zoom"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "active_accounts": {
+      "type": "integer",
+      "title": "Active Accounts"
+     },
+     "last_login_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Login At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "timezone",
+     "center_lng",
+     "center_lat",
+     "zoom",
+     "is_active",
+     "created_at",
+     "active_accounts",
+     "last_login_at"
+    ],
+    "title": "OrganizationSummary"
+   },
+   "OrganizationUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 160,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "timezone": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "America/Santiago",
+         "America/Punta_Arenas",
+         "Pacific/Easter"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Timezone"
+     },
+     "center": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Point"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "zoom": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 18.0,
+        "minimum": 8.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Zoom"
+     },
+     "is_active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Active"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "OrganizationUpdate"
    },
    "Overview": {
     "properties": {

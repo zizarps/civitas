@@ -48,12 +48,6 @@ async def reset_demo() -> None:
     await seed_demo()
 
 
-async def create_organization(name: str, slug: str, lng: float, lat: float) -> None:
-    async with owner_session() as db:
-        db.add(Organization(name=name, slug=slug, center_lng=lng, center_lat=lat))
-        await db.commit()
-
-
 async def create_superadmin(email: str, name: str) -> None:
     password = getpass.getpass("Password (12 characters or more): ")
     if len(password) < 12:
@@ -84,11 +78,6 @@ def main() -> None:
     commands.add_parser("bootstrap")
     commands.add_parser("reset-demo")
     commands.add_parser("export-openapi").add_argument("path", type=Path)
-    organization = commands.add_parser("create-organization")
-    organization.add_argument("name")
-    organization.add_argument("slug")
-    organization.add_argument("--lng", type=float, required=True)
-    organization.add_argument("--lat", type=float, required=True)
     superadmin = commands.add_parser("create-superadmin")
     superadmin.add_argument("email")
     superadmin.add_argument("name")
@@ -100,8 +89,6 @@ def main() -> None:
             asyncio.run(reset_demo())
         case "export-openapi":
             export_openapi(args.path)
-        case "create-organization":
-            asyncio.run(create_organization(args.name, args.slug, args.lng, args.lat))
         case "create-superadmin":
             asyncio.run(create_superadmin(args.email, args.name))
 

@@ -17,17 +17,18 @@ from app.demo.accounts import DEMO_ACCOUNTS, DEMO_PASSWORD
 from app.demo.city import LngLat, city
 from app.demo.community import seed_community
 from app.demo.data import (
-    CATEGORIES,
     CLOSING_REASONS,
     DESCRIPTIONS,
     POINTS_OF_INTEREST,
     STAFF,
     TOWNS,
+    WEIGHTS,
     DemoTown,
 )
 from app.modules.dispatch.models import Assignment, AssignmentStatus
 from app.modules.geo.models import PointOfInterest, Sector
 from app.modules.identity.models import Organization, Role, User
+from app.modules.incidents.defaults import add_standard_categories
 from app.modules.incidents.models import (
     Incident,
     IncidentCategory,
@@ -118,7 +119,7 @@ class _Seeder:
         await self.db.flush()
         resources = await self._resources(sectors)
         await self._staff_and_shifts(resources, sectors, users.get("agent"))
-        categories = await self._categories()
+        categories = await add_standard_categories(self.db, self.org_id)
         await self._incidents(categories, resources)
         await seed_community(self.db, self.org_id, self.town.slug, sectors, main=self.main)
 
@@ -257,28 +258,6 @@ class _Seeder:
             )
         await self.db.flush()
 
-    async def _categories(self) -> dict[str, tuple[IncidentCategory, list[IncidentCategory]]]:
-        result = {}
-        for name, priority, _, children in CATEGORIES:
-            parent = IncidentCategory(
-                organization_id=self.org_id, name=name, default_priority=priority
-            )
-            self.db.add(parent)
-            await self.db.flush()
-            subcategories = [
-                IncidentCategory(
-                    organization_id=self.org_id,
-                    parent_id=parent.id,
-                    name=child,
-                    default_priority=priority,
-                )
-                for child in children
-            ]
-            self.db.add_all(subcategories)
-            result[name] = (parent, subcategories)
-        await self.db.flush()
-        return result
-
     def _report_times(self) -> list[datetime]:
         """More demand in the evening and at weekends."""
         rng, times = self.rng, []
@@ -332,8 +311,7 @@ class _Seeder:
             self._event(incident, "created", moment, operator)
             return incident
 
-        names = [name for name, *_ in CATEGORIES]
-        weights = [weight for _, _, weight, _ in CATEGORIES]
+        names, weights = list(WEIGHTS), list(WEIGHTS.values())
         crews = [item for item in resources if item.status == ResourceStatus.AVAILABLE]
         for moment in self._report_times():
             name = rng.choices(names, weights=weights)[0]
