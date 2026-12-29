@@ -2,6 +2,37 @@
 
 This project follows [Semantic Versioning](https://semver.org) and the [Keep a Changelog](https://keepachangelog.com) format.
 
+## [0.4.0] - 2026-12-29
+
+### Added
+
+- Phone layout: modules in a bottom bar, and the queue and the map of the operations center take turns on the screen
+- Activity and alerts name the incident and its address instead of its code only
+- Sign-in page of the demo with what each role can do
+- Readable action names in the audit log, and filters for requests and staff
+- Page titles per module
+
+### Changed
+
+- The operations map opens on the whole municipality
+- The light map uses muted colours, so that priorities stand out
+- The incident and community lists hide their secondary columns when space is short
+- Demo incidents reach every sector, and units patrol the sector they start in
+
+### Fixed
+
+- Opening an incident on the map from the incident list did not move the map to it
+- Closed incidents were not marked on the map
+- Closing an incident released its units without recording it in the history
+- Clicking a unit always described it as available
+- The permission table left out the community module
+- Copying a code failed without a message where the browser has no clipboard access
+- The notification list ran off the screen on phones
+
+### Upgrading
+
+- Demo installations: run `python -m app.cli reset-demo`.
+
 ## [0.3.0] - 2026-12-26
 
 ### Changed

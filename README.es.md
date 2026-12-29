@@ -57,8 +57,8 @@ La guía para trabajar sin contenedores está en [docs/development.md](docs/deve
 
 ## Estado
 
-Versión 0.3.0. Los informes PDF, el correo y la edición de sectores aún no están construidos: ver la [hoja de ruta](ROADMAP.md).
+Versión 0.4.0. Los informes PDF, el correo y la edición de sectores aún no están construidos: ver la [hoja de ruta](ROADMAP.md).
 
 [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Cambios](CHANGELOG.md) · [Licencia MIT](LICENSE)
 
-Datos del mapa © colaboradores de OpenStreetMap, teselas de OpenFreeMap. Las redes de calles de `backend/app/demo/streets` derivan de OpenStreetMap y se distribuyen bajo la [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), no bajo la licencia MIT.
+Datos del mapa © colaboradores de OpenStreetMap, teselas de OpenFreeMap. Las redes de calles de `backend/app/demo/streets` y el dibujo de `frontend/public/streets.svg` derivan de OpenStreetMap y se distribuyen bajo la [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), no bajo la licencia MIT.

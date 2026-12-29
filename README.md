@@ -88,8 +88,8 @@ The end-to-end suite covers dispatch seen live from two sessions, role limits, s
 
 ## Status
 
-Version 0.3.0. PDF reports, email and sector editing are not built yet: see the [roadmap](ROADMAP.md).
+Version 0.4.0. PDF reports, email and sector editing are not built yet: see the [roadmap](ROADMAP.md).
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
-Map data © OpenStreetMap contributors, tiles by OpenFreeMap. The street networks in `backend/app/demo/streets` derive from OpenStreetMap and are available under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), not the MIT license.
+Map data © OpenStreetMap contributors, tiles by OpenFreeMap. The street networks in `backend/app/demo/streets` and the drawing in `frontend/public/streets.svg` derive from OpenStreetMap and are available under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), not the MIT license.
