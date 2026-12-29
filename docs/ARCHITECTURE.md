@@ -47,6 +47,8 @@ An event is lost if the process dies between the commit and the publish. Screens
 
 Demo incidents and units follow the streets in `backend/app/demo/streets`, extracted from OpenStreetMap ([ADR 0005](adr/0005-base-map.md)).
 
+Boundaries drawn in the administration are trimmed to their neighbours, and sectors are archived rather than deleted ([ADR 0006](adr/0006-territory-editing.md)).
+
 Priority always has a shape as well as a colour: triangle, diamond, square, circle.
 
 ## Data model
