@@ -46,6 +46,12 @@ export interface MapData {
   units?: Resource[]
 }
 
+/** What the map shows: enough to open it again in the same place. */
+export interface MapFrame {
+  center: LngLat
+  zoom: number
+}
+
 interface Props extends MapData {
   center: LngLat
   zoom: number
@@ -63,6 +69,8 @@ interface Props extends MapData {
   draft?: Draft | null
   onDraft?: (draft: Draft) => void
   focus?: { position: LngLat; at: number } | null
+  /** Called when the person has moved the map. */
+  onFrame?: (frame: MapFrame) => void
 }
 
 const asGeoJson = (data?: FeatureCollection) =>
@@ -381,6 +389,11 @@ export function MapView(props: Props) {
     )
   })
 
+  const moved = useEffectEvent((map: MapLibre) => {
+    const { lng, lat } = map.getCenter()
+    props.onFrame?.({ center: [lng, lat], zoom: map.getZoom() })
+  })
+
   const createMap = useEffectEvent((element: HTMLDivElement) => {
     const map = new MapLibre({
       container: element,
@@ -421,6 +434,7 @@ export function MapView(props: Props) {
     })
     map.on('click', (event) => click(map, event))
     map.on('dblclick', (event) => doubleClick(map, event))
+    map.on('moveend', () => moved(map))
     map.on('mousedown', (event) => grab(map, event))
     map.on('touchstart', (event) => grab(map, event))
     const popup = new Popup({ closeButton: false, closeOnClick: false, offset: 14 })

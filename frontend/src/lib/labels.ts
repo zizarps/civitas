@@ -12,6 +12,7 @@ import type {
   Priority,
   ResourceKind,
   ResourceStatus,
+  Timezone,
 } from '../api/types'
 import { formatDay } from './time'
 
@@ -132,6 +133,12 @@ export const requestAction: Record<RequestStatus, string> = {
   in_progress: 'Iniciar gestión',
   resolved: 'Resolver',
   rejected: 'Rechazar',
+}
+
+export const timezoneLabel: Record<Timezone, string> = {
+  'America/Santiago': 'Chile continental',
+  'America/Punta_Arenas': 'Aysén y Magallanes',
+  'Pacific/Easter': 'Isla de Pascua',
 }
 
 export const organizationKindLabel: Record<CommunityOrganization['kind'], string> = {
@@ -259,7 +266,9 @@ export const auditActionLabel: Record<string, string> = {
   'place.created': 'Agregó un lugar',
   'place.updated': 'Cambió un lugar',
   'place.deleted': 'Eliminó un lugar',
-  'platform.organization_entered': 'Entró a una organización',
+  'organization.created': 'Creó el municipio',
+  'organization.updated': 'Cambió los datos del municipio',
+  'platform.organization_entered': 'Entró al municipio',
   'resource.created': 'Agregó un recurso',
   'resource.updated': 'Cambió un recurso',
   'sector.created': 'Dibujó un sector',

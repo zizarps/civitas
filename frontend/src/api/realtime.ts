@@ -29,9 +29,10 @@ function moveUnits(client: QueryClient, units: { id: string; lng: number; lat: n
   )
 }
 
-export function useRealtime() {
+export function useRealtime(enabled: boolean) {
   const client = useQueryClient()
   useEffect(() => {
+    if (!enabled) return
     let socket: WebSocket
     let retry: ReturnType<typeof setTimeout>
     let flush: ReturnType<typeof setTimeout> | undefined
@@ -83,5 +84,5 @@ export function useRealtime() {
       socket.close()
       setConnected(false)
     }
-  }, [client])
+  }, [client, enabled])
 }

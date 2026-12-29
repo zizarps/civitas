@@ -52,6 +52,8 @@ export type Role = Schemas['RoleOut']
 export type Session = Schemas['SessionOut']
 export type Audit = Schemas['AuditOut']
 export type Organization = Schemas['OrganizationOut']
+export type OrganizationSummary = Schemas['OrganizationSummary']
+export type Timezone = NonNullable<Schemas['OrganizationCreate']['timezone']>
 
 export interface Page<T> {
   items: T[]

@@ -51,10 +51,11 @@ function Shortcuts({ onClose }: { onClose: () => void }) {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
-  useRealtime()
   const { me, can } = useSession()
+  useRealtime(me.organization !== null)
   const { theme, toggleTheme, sidebarOpen, toggleSidebar } = usePreferences()
   const connected = useLive((state) => state.connected)
+  const toast = useLive((state) => state.toast)
   const demo = useMeta().data?.demo_mode
   const client = useQueryClient()
   const navigate = useNavigate()
@@ -64,10 +65,11 @@ export function Shell({ children }: { children: ReactNode }) {
   const chord = useRef(0)
   const logout = useMutation({
     mutationFn: () => api('/auth/logout', { method: 'POST' }),
-    onSettled: async () => {
-      navigate('/')
-      client.clear()
-      await client.invalidateQueries({ queryKey: ['me'] })
+    // Reloading leaves nothing of this account on screen or in memory for the next person.
+    onSuccess: () => location.assign('/'),
+    onError: (error) => {
+      toast(error.message, 'error')
+      void client.invalidateQueries({ queryKey: ['me'] })
     },
   })
 
@@ -114,7 +116,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </IconButton>
         <img src="/icon.svg" alt="" className="size-6" />
         <span className="font-bold tracking-wide">CIVITAS</span>
-        <span className="mx-1 h-5 w-px bg-line-strong" aria-hidden />
+        {me.organization && <span className="mx-1 h-5 w-px bg-line-strong" aria-hidden />}
         {can('platform.manage') ? (
           <OrganizationSwitcher />
         ) : (
@@ -126,17 +128,19 @@ export function Shell({ children }: { children: ReactNode }) {
           </span>
         )}
         <div className="ml-auto flex items-center gap-1">
-          <span
-            role="status"
-            className={`mr-2 hidden items-center gap-1.5 text-[13px] sm:inline-flex ${connected ? 'text-muted' : 'text-critical'}`}
-          >
+          {me.organization && (
             <span
-              aria-hidden
-              className={`size-2 rounded-full ${connected ? 'bg-good' : 'border-2 border-critical'}`}
-            />
-            {connected ? 'En vivo' : 'Reconectando'}
-          </span>
-          <Notifications />
+              role="status"
+              className={`mr-2 hidden items-center gap-1.5 text-[13px] sm:inline-flex ${connected ? 'text-muted' : 'text-critical'}`}
+            >
+              <span
+                aria-hidden
+                className={`size-2 rounded-full ${connected ? 'bg-good' : 'border-2 border-critical'}`}
+              />
+              {connected ? 'En vivo' : 'Reconectando'}
+            </span>
+          )}
+          {me.organization && <Notifications />}
           <IconButton
             label="Atajos de teclado"
             className="max-md:hidden"

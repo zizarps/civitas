@@ -12,6 +12,7 @@ import { useLive } from '../stores'
 import { useCategories } from './incidents/queries'
 
 const TerritoryEditor = lazy(() => import('./TerritoryEditor'))
+const Municipalities = lazy(() => import('./Municipalities'))
 
 function useSave<T>(key: string, request: (input: T) => Promise<unknown>, message: string) {
   const client = useQueryClient()
@@ -220,9 +221,9 @@ const PERMISSION_LABELS: Record<Permission, string> = {
   'users.read': 'Ver cuentas',
   'users.manage': 'Administrar cuentas',
   'territory.manage': 'Dibujar sectores y lugares',
-  'settings.manage': 'Configurar categorías',
+  'settings.manage': 'Configurar el municipio y sus categorías',
   'audit.read': 'Ver auditoría',
-  'platform.manage': 'Administrar todas las organizaciones',
+  'platform.manage': 'Crear y administrar municipios',
 }
 
 function Roles() {
@@ -514,6 +515,7 @@ const AUDIT_GROUPS: [string, string][] = [
   ['staff.', 'Personal'],
   ['sector.', 'Sectores'],
   ['place.', 'Lugares'],
+  ['organization.', 'Municipio'],
 ]
 
 function AuditLog() {
@@ -586,7 +588,7 @@ function AuditLog() {
   )
 }
 
-type Tab = 'users' | 'roles' | 'territory' | 'categories' | 'sessions' | 'audit'
+type Tab = 'users' | 'roles' | 'municipality' | 'territory' | 'categories' | 'sessions' | 'audit'
 
 export default function AdminPage() {
   const { can } = useSession()
@@ -594,6 +596,11 @@ export default function AdminPage() {
   const tabs: { id: Tab; label: string; allowed: boolean }[] = [
     { id: 'users', label: 'Cuentas', allowed: can('users.read') },
     { id: 'roles', label: 'Roles', allowed: can('users.read') },
+    {
+      id: 'municipality',
+      label: can('platform.manage') ? 'Municipios' : 'Municipio',
+      allowed: can('settings.manage', 'platform.manage'),
+    },
     { id: 'territory', label: 'Territorio', allowed: can('territory.manage') },
     { id: 'categories', label: 'Categorías', allowed: can('settings.manage') },
     { id: 'sessions', label: 'Sesiones', allowed: can('users.read') },
@@ -601,19 +608,24 @@ export default function AdminPage() {
   ]
   const available = tabs.filter((item) => item.allowed)
   const [tab, setTab] = useState<Tab>(available[0]?.id ?? 'users')
-  const manages = can('users.manage', 'settings.manage')
+  const manages = can('users.manage', 'settings.manage', 'platform.manage')
   return (
     <div className="flex h-full flex-col bg-panel">
       <h1 className="px-4 pt-3 pb-1 text-lg font-semibold">Administración</h1>
       <Tabs label="Secciones" value={tab} onChange={setTab} items={available} />
       {demo && manages && tab !== 'territory' && (
         <p className="border-b border-line bg-raised px-4 py-2">
-          Las cuentas y categorías son de solo lectura en la demostración.
+          Las cuentas y la configuración son de solo lectura en la demostración.
         </p>
       )}
       <div className="min-h-0 flex-1 overflow-auto">
         {tab === 'users' && <Users editable={!demo && can('users.manage')} />}
         {tab === 'roles' && <Roles />}
+        {tab === 'municipality' && (
+          <Suspense fallback={<Skeletons />}>
+            <Municipalities editable={!demo} />
+          </Suspense>
+        )}
         {tab === 'territory' && (
           <Suspense fallback={<Skeletons />}>
             <TerritoryEditor />

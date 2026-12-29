@@ -4,7 +4,15 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { api } from '../api/client'
 import { useSession } from '../api/session'
 import type { Feature, PlaceKind, SectorSaved } from '../api/types'
-import { Button, Empty, ErrorNote, Field, fieldErrors, Skeletons } from '../components/ui'
+import {
+  Button,
+  Empty,
+  ErrorNote,
+  Field,
+  fieldErrors,
+  PanelForm,
+  Skeletons,
+} from '../components/ui'
 import { boundsOf, ringOf, type Draft, type LngLat } from '../lib/geo'
 import { placeKindLabel } from '../lib/labels'
 import { MapView } from '../map/MapView'
@@ -23,46 +31,6 @@ function useTerritoryChange<T, R>(request: (input: T) => Promise<R>) {
         [['sectors'], ['places']].map((queryKey) => client.invalidateQueries({ queryKey })),
       ),
   })
-}
-
-function FormShell({
-  title,
-  busy,
-  error,
-  onSubmit,
-  onClose,
-  children,
-  extra,
-}: {
-  title: string
-  busy: boolean
-  error: unknown
-  onSubmit: () => void
-  onClose: () => void
-  children: ReactNode
-  extra?: ReactNode
-}) {
-  return (
-    <form
-      aria-label={title}
-      className="space-y-4 p-4"
-      onSubmit={(event) => {
-        event.preventDefault()
-        onSubmit()
-      }}
-    >
-      <h2 className="text-base font-semibold">{title}</h2>
-      {children}
-      <ErrorNote error={error} />
-      <div className="flex gap-2">
-        <Button type="submit" variant="primary" busy={busy}>
-          Guardar
-        </Button>
-        <Button onClick={onClose}>Descartar</Button>
-      </div>
-      {extra}
-    </form>
-  )
 }
 
 function SectorForm({
@@ -103,7 +71,7 @@ function SectorForm({
     )
   }
   return (
-    <FormShell
+    <PanelForm
       title={sector ? 'Editar sector' : 'Nuevo sector'}
       busy={save.isPending}
       error={errors.code ? null : save.error}
@@ -191,7 +159,7 @@ function SectorForm({
           </p>
         )}
       </div>
-    </FormShell>
+    </PanelForm>
   )
 }
 
@@ -223,7 +191,7 @@ function PlaceForm({
     onClose()
   }
   return (
-    <FormShell
+    <PanelForm
       title={place ? 'Editar lugar' : 'Nuevo lugar'}
       busy={save.isPending}
       error={save.error ?? remove.error}
@@ -285,7 +253,7 @@ function PlaceForm({
           ? 'Haz clic en el mapa para moverlo.'
           : 'Haz clic en el mapa para marcar dónde está.'}
       </p>
-    </FormShell>
+    </PanelForm>
   )
 }
 

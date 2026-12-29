@@ -30,7 +30,10 @@ export function App() {
         <ErrorNote error={me.error} onRetry={() => void me.refetch()} />
       </div>
     )
-  const user = me.data
+  // Everything else happens inside a municipality. Without one, only creating it makes sense.
+  const user = me.data.organization
+    ? me.data
+    : { ...me.data, permissions: me.data.permissions.filter((key) => key === 'platform.manage') }
   const allowed = MODULES.filter((module) =>
     module.permissions.some((permission) => user.permissions.includes(permission)),
   )

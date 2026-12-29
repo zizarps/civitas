@@ -22,10 +22,30 @@ test('each role sees only what it may use', async ({ page }) => {
   await expect(menu.getByRole('link', { name: 'Administración' })).toHaveCount(0)
   expect((await page.request.get('/api/v1/operations/overview')).status()).toBe(403)
   await page.getByRole('button', { name: 'Cerrar sesión' }).click()
+  await expect(page.getByRole('button', { name: 'Auditor', exact: true })).toBeVisible()
+  await expect(menu).toHaveCount(0)
   await enterAs(page, 'Auditor')
   await openModule(page, 'Administración')
   await page.getByRole('button', { name: 'Auditoría' }).click()
   await expect(page.locator('tbody tr').first()).toBeVisible()
+})
+
+test('a municipality sees its settings, which the demo does not change', async ({ page }) => {
+  await enterAs(page, 'Administrador municipal')
+  await openModule(page, 'Administración')
+  await page.getByRole('button', { name: 'Municipio', exact: true }).click()
+  const form = page.getByRole('form', { name: 'Datos del municipio' })
+  await expect(form.getByLabel('Nombre')).toHaveValue('Santiago Centro')
+  await expect(form.getByLabel('Nombre')).toBeDisabled()
+  await expect(form.getByLabel('Zona horaria')).toHaveValue('America/Santiago')
+  await expect(form.getByRole('button')).toHaveCount(0)
+  const { organization } = await (await page.request.get('/api/v1/auth/me')).json()
+  const change = await page.request.patch(`/api/v1/organizations/${organization.id}`, {
+    headers: { Origin: new URL(page.url()).origin },
+    data: { name: 'Otro nombre' },
+  })
+  expect(change.status()).toBe(403)
+  expect((await page.request.get('/api/v1/organizations')).status()).toBe(403)
 })
 
 test('overlapping shifts are refused and a shift can be deleted', async ({ page }) => {
