@@ -136,7 +136,7 @@ def require(*permissions: Permission) -> Callable[..., Awaitable[Context]]:
             and _LOCKED_IN_DEMO.intersection(permissions)
         ):
             raise Forbidden(
-                "demo_read_only", "La administración es de solo lectura en la demostración."
+                "demo_read_only", "Las cuentas y categorías son de solo lectura en la demostración."
             )
         return ctx
 

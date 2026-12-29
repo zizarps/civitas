@@ -17,9 +17,8 @@ from app.modules.incidents.service import visible
 
 router = APIRouter(prefix="/geo", tags=["geo"])
 
-CanSeeMap = Annotated[
-    Context, Depends(require(P.INCIDENTS_READ, P.INCIDENTS_READ_ASSIGNED, P.RESOURCES_READ))
-]
+MAP_READERS = (P.INCIDENTS_READ, P.INCIDENTS_READ_ASSIGNED, P.RESOURCES_READ)
+CanSeeMap = Annotated[Context, Depends(require(*MAP_READERS))]
 CanAggregate = Annotated[Context, Depends(require(P.ANALYTICS_READ, P.OPERATIONS_READ))]
 
 MAX_FEATURES = 2000
@@ -53,23 +52,49 @@ def _point(lng: float, lat: float) -> dict[str, Any]:
     return {"type": "Point", "coordinates": [lng, lat]}
 
 
-@router.get("/sectors")
-async def sectors(ctx: CanSeeMap) -> FeatureCollection:
+async def _sector_features(ctx: Context, *conditions: Any) -> list[Feature]:
     rows = await ctx.db.execute(
-        select(Sector.id, Sector.name, Sector.code, func.ST_AsGeoJSON(Sector.geom, 6))
-        .where(Sector.organization_id == ctx.org_id)
+        select(
+            Sector.id,
+            Sector.name,
+            Sector.code,
+            Sector.is_active,
+            func.ST_AsGeoJSON(Sector.geom, 6),
+        )
+        .where(Sector.organization_id == ctx.org_id, *conditions)
         .order_by(Sector.code)
     )
-    return FeatureCollection(
-        features=[
-            Feature(
-                id=str(row_id),
-                geometry=json.loads(geometry),
-                properties={"id": str(row_id), "name": name, "code": code},
-            )
-            for row_id, name, code, geometry in rows
-        ]
+    return [
+        Feature(
+            id=str(row_id),
+            geometry=json.loads(geometry),
+            properties={"id": str(row_id), "name": name, "code": code, "is_active": is_active},
+        )
+        for row_id, name, code, is_active, geometry in rows
+    ]
+
+
+async def sector_feature(ctx: Context, sector_id: uuid.UUID) -> Feature:
+    return (await _sector_features(ctx, Sector.id == sector_id))[0]
+
+
+def place_feature(place: PointOfInterest) -> Feature:
+    return Feature(
+        id=str(place.id),
+        geometry=_point(place.lng, place.lat),
+        properties={
+            "id": str(place.id),
+            "name": place.name,
+            "kind": place.kind,
+            "address": place.address,
+        },
     )
+
+
+@router.get("/sectors")
+async def sectors(ctx: CanSeeMap) -> FeatureCollection:
+    """Archived sectors come too, because past records still point at them."""
+    return FeatureCollection(features=await _sector_features(ctx))
 
 
 @router.get("/incidents")
@@ -105,18 +130,11 @@ async def incidents(ctx: CanRead, filters: Filter) -> FeatureCollection:
 @router.get("/points-of-interest")
 async def points_of_interest(ctx: CanSeeMap) -> FeatureCollection:
     rows = await ctx.db.scalars(
-        select(PointOfInterest).where(PointOfInterest.organization_id == ctx.org_id)
+        select(PointOfInterest)
+        .where(PointOfInterest.organization_id == ctx.org_id)
+        .order_by(PointOfInterest.name)
     )
-    return FeatureCollection(
-        features=[
-            Feature(
-                id=str(row.id),
-                geometry=_point(row.lng, row.lat),
-                properties={"id": str(row.id), "name": row.name, "kind": row.kind},
-            )
-            for row in rows
-        ]
-    )
+    return FeatureCollection(features=[place_feature(row) for row in rows])
 
 
 _HEXGRID = text("""
@@ -175,7 +193,11 @@ async def search(
     centroid = func.ST_PointOnSurface(Sector.geom)
     for row_id, name, code, lng, lat in await ctx.db.execute(
         select(Sector.id, Sector.name, Sector.code, func.ST_X(centroid), func.ST_Y(centroid))
-        .where(Sector.organization_id == ctx.org_id, Sector.name.ilike(term, escape="\\"))
+        .where(
+            Sector.organization_id == ctx.org_id,
+            Sector.is_active,
+            Sector.name.ilike(term, escape="\\"),
+        )
         .limit(4)
     ):
         results.append(

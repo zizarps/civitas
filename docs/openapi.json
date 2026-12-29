@@ -3,7 +3,7 @@
  "info": {
   "title": "CIVITAS API",
   "description": "Municipal public safety and community operations management.",
-  "version": "0.4.0"
+  "version": "0.5.0"
  },
  "paths": {
   "/api/v1/meta": {
@@ -3126,6 +3126,7 @@
      "geo"
     ],
     "summary": "Sectors",
+    "description": "Archived sectors come too, because past records still point at them.",
     "operationId": "sectors",
     "responses": {
      "200": {
@@ -3134,6 +3135,45 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/FeatureCollection"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "geo"
+    ],
+    "summary": "Create Sector",
+    "operationId": "create_sector",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SectorCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SectorSaved"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
         }
        }
       }
@@ -3326,6 +3366,45 @@
       }
      }
     }
+   },
+   "post": {
+    "tags": [
+     "geo"
+    ],
+    "summary": "Create Place",
+    "operationId": "create_place",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlaceCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Feature"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
    }
   },
   "/api/v1/geo/density": {
@@ -3438,6 +3517,146 @@
         }
        }
       }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/geo/sectors/{sector_id}": {
+   "patch": {
+    "tags": [
+     "geo"
+    ],
+    "summary": "Update Sector",
+    "operationId": "update_sector",
+    "parameters": [
+     {
+      "name": "sector_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Sector Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SectorUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SectorSaved"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/geo/points-of-interest/{place_id}": {
+   "patch": {
+    "tags": [
+     "geo"
+    ],
+    "summary": "Update Place",
+    "operationId": "update_place",
+    "parameters": [
+     {
+      "name": "place_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Place Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlaceUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Feature"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "geo"
+    ],
+    "summary": "Delete Place",
+    "operationId": "delete_place",
+    "parameters": [
+     {
+      "name": "place_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Place Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
      },
      "422": {
       "description": "Validation Error",
@@ -6339,6 +6558,107 @@
     ],
     "title": "PasswordChange"
    },
+   "PlaceCreate": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/PlaceKind"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 160,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "location": {
+      "$ref": "#/components/schemas/Point"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "kind",
+     "location"
+    ],
+    "title": "PlaceCreate"
+   },
+   "PlaceKind": {
+    "type": "string",
+    "enum": [
+     "municipal",
+     "health",
+     "school",
+     "community",
+     "other"
+    ],
+    "title": "PlaceKind"
+   },
+   "PlaceUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 160,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PlaceKind"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 160,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "location": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Point"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "PlaceUpdate"
+   },
    "Point": {
     "properties": {
      "lng": {
@@ -7610,6 +7930,138 @@
      "lat"
     ],
     "title": "SearchResult"
+   },
+   "SectorCreate": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "code": {
+      "type": "string",
+      "maxLength": 12,
+      "minLength": 1,
+      "title": "Code"
+     },
+     "boundary": {
+      "items": {
+       "$ref": "#/components/schemas/Point"
+      },
+      "type": "array",
+      "maxItems": 2000,
+      "minItems": 3,
+      "title": "Boundary"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "code",
+     "boundary"
+    ],
+    "title": "SectorCreate"
+   },
+   "SectorSaved": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "Feature",
+      "title": "Type",
+      "default": "Feature"
+     },
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "geometry": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Geometry"
+     },
+     "properties": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Properties"
+     },
+     "trimmed_by": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Trimmed By"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "geometry",
+     "properties",
+     "trimmed_by"
+    ],
+    "title": "SectorSaved"
+   },
+   "SectorUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 160,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "code": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 12,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Code"
+     },
+     "boundary": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/Point"
+        },
+        "type": "array",
+        "maxItems": 2000,
+        "minItems": 3
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Boundary"
+     },
+     "is_active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Active"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "SectorUpdate"
    },
    "SessionOut": {
     "properties": {

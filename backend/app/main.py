@@ -22,6 +22,7 @@ from app.modules.audit.router import router as audit
 from app.modules.community.router import router as community
 from app.modules.dispatch.router import router as dispatch
 from app.modules.geo.router import router as geo
+from app.modules.geo.territory import router as territory
 from app.modules.identity.router import router as identity
 from app.modules.incidents.router import router as incidents
 from app.modules.notifications.router import router as notifications
@@ -122,6 +123,7 @@ def create_app() -> FastAPI:
         shifts,
         community,
         geo,
+        territory,
         analytics,
         notifications,
         audit,

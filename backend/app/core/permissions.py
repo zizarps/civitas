@@ -23,6 +23,7 @@ class Permission(StrEnum):
     ANALYTICS_READ = "analytics.read"
     USERS_READ = "users.read"
     USERS_MANAGE = "users.manage"
+    TERRITORY_MANAGE = "territory.manage"
     SETTINGS_MANAGE = "settings.manage"
     AUDIT_READ = "audit.read"
     PLATFORM_MANAGE = "platform.manage"
@@ -60,7 +61,7 @@ DEFAULT_ROLES: dict[str, tuple[str, set[Permission]]] = {
     ),
     "security_director": (
         "Director de seguridad",
-        _SUPERVISOR | {P.USERS_READ, P.AUDIT_READ},
+        _SUPERVISOR | {P.USERS_READ, P.AUDIT_READ, P.TERRITORY_MANAGE},
     ),
     "supervisor": ("Supervisor", _SUPERVISOR),
     "operator": ("Operador de centro de operaciones", _OPERATOR),

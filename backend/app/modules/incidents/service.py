@@ -182,6 +182,7 @@ async def _sector_at(ctx: Context, point: Point) -> uuid.UUID | None:
         select(Sector.id)
         .where(
             Sector.organization_id == ctx.org_id,
+            Sector.is_active,
             func.ST_Covers(Sector.geom, point_expression(point)),
         )
         .order_by(Sector.code)
