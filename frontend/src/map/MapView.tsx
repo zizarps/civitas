@@ -1,5 +1,4 @@
 import {
-  LngLatBounds,
   Map as MapLibre,
   NavigationControl,
   Popup,
@@ -13,10 +12,10 @@ import {
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { FeatureCollection, Resource } from '../api/types'
-import type { LngLat } from '../lib/geo'
+import { boundsOf, type Bounds, type LngLat } from '../lib/geo'
 import { usePreferences, type Theme } from '../stores'
 import { installImages } from './images'
-import { paintNight } from './night'
+import { paintDay, paintNight } from './base-map'
 
 setWorkerUrl(workerUrl)
 
@@ -49,6 +48,8 @@ export interface MapData {
 interface Props extends MapData {
   center: LngLat
   zoom: number
+  /** Area to show whole when the map opens. Moving the map afterwards is up to the person. */
+  bounds?: Bounds | null
   label: string
   selectedId?: string | null
   onSelectIncident?: (id: string) => void
@@ -99,16 +100,14 @@ function measureToGeoJson(
 function centersOf(sectors?: FeatureCollection): GeoJSON.FeatureCollection {
   return {
     type: 'FeatureCollection',
-    features: asGeoJson(sectors).features.map((feature) => {
-      const bounds = new LngLatBounds()
-      const { geometry } = feature
-      if (geometry.type === 'Polygon')
-        geometry.coordinates[0]?.forEach((point) => bounds.extend(point as LngLat))
-      if (geometry.type === 'MultiPolygon')
-        geometry.coordinates.flat(2).forEach((point) => bounds.extend(point as LngLat))
+    features: (sectors?.features ?? []).flatMap((feature) => {
+      const bounds = boundsOf([feature])
+      if (!bounds) return []
+      const [west, south, east, north] = bounds
       return {
-        ...feature,
-        geometry: { type: 'Point', coordinates: bounds.getCenter().toArray() },
+        type: 'Feature',
+        properties: feature.properties,
+        geometry: { type: 'Point', coordinates: [(west + east) / 2, (south + north) / 2] },
       }
     }),
   }
@@ -251,7 +250,8 @@ export function MapView(props: Props) {
   const [ready, setReady] = useState(0)
   const [baseFailed, setBaseFailed] = useState(false)
   const theme = usePreferences((state) => state.theme)
-  const { incidents, sectors, places, density, units, picked, measure, selectedId, focus } = props
+  const { incidents, sectors, places, density, units, picked, measure, selectedId, focus, bounds } =
+    props
 
   const click = useEffectEvent((map: MapLibre, event: MapMouseEvent) => {
     if (props.onPick) {
@@ -297,8 +297,9 @@ export function MapView(props: Props) {
     let loaded = false
     map.on('style.load', () => {
       loaded = true
-      if (!import.meta.env.VITE_MAP_STYLE_DARK && usePreferences.getState().theme === 'dark')
-        paintNight(map)
+      const night = usePreferences.getState().theme === 'dark'
+      if (night && !import.meta.env.VITE_MAP_STYLE_DARK) paintNight(map)
+      if (!night && !import.meta.env.VITE_MAP_STYLE_LIGHT) paintDay(map)
       addLayers(map)
       setReady((value) => value + 1)
     })
@@ -359,6 +360,17 @@ export function MapView(props: Props) {
     if (ready && map?.getLayer('incidents'))
       map.setLayoutProperty('incidents', 'icon-image', incidentIcon(selectedId))
   }, [ready, selectedId])
+  const showWhole = useEffectEvent((area: Bounds) => {
+    if (!focus)
+      mapRef.current?.fitBounds(area, {
+        // Leaves room for the toolbar.
+        padding: { top: 64, right: 28, bottom: 28, left: 28 },
+        animate: false,
+      })
+  })
+  useEffect(() => {
+    if (bounds) showWhole(bounds)
+  }, [bounds])
   useEffect(() => {
     if (focus)
       mapRef.current?.easeTo({

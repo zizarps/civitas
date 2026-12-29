@@ -1,4 +1,23 @@
+import type { FeatureCollection } from '../api/types'
+
 export type LngLat = [number, number]
+export type Bounds = [west: number, south: number, east: number, north: number]
+
+/** The box around some shapes, whatever their geometry. */
+export function boundsOf(features: Pick<FeatureCollection['features'][number], 'geometry'>[]) {
+  const bounds: Bounds = [Infinity, Infinity, -Infinity, -Infinity]
+  const visit = (value: unknown) => {
+    if (!Array.isArray(value)) return
+    const [lng, lat] = value as unknown[]
+    if (typeof lng !== 'number' || typeof lat !== 'number') return value.forEach(visit)
+    bounds[0] = Math.min(bounds[0], lng)
+    bounds[1] = Math.min(bounds[1], lat)
+    bounds[2] = Math.max(bounds[2], lng)
+    bounds[3] = Math.max(bounds[3], lat)
+  }
+  features.forEach((feature) => visit(feature.geometry.coordinates))
+  return Number.isFinite(bounds[0]) ? bounds : null
+}
 
 const RADIUS = 6_371_008.8
 const radians = (degrees: number) => (degrees * Math.PI) / 180
