@@ -7,7 +7,7 @@ Each phase ends with something that runs and is tested.
 | 1. Infrastructure | Done |
 | 2. Accounts, roles, sessions, audit | Done |
 | 3. Incidents and operations center | Done |
-| 4. Map | Core done. Missing: sector and place editor |
+| 4. Map | Done |
 | 5. Resources, dispatch, shifts | Done. Missing: positions from real devices |
 | 6. Community, statistics, reports | Community, statistics and CSV done. Missing: PDF reports |
 | 7. Security, performance, tests | In progress |
@@ -17,7 +17,6 @@ Each phase ends with something that runs and is tested.
 
 - PDF reports
 - Email notifications
-- Sector and place editor
 - Position intake from GPS devices, with a documented protocol
 - Names of incident states configurable by municipality
 - Screens to create and configure organizations

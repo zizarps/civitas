@@ -2,6 +2,21 @@
 
 This project follows [Semantic Versioning](https://semver.org) and the [Keep a Changelog](https://keepachangelog.com) format.
 
+## [0.5.0] - 2026-12-29
+
+### Added
+
+- Territory editor: draw, adjust, archive and recover sectors on the map, and add, move and delete places. What is drawn over a neighbouring sector is trimmed
+- `territory.manage` permission, for the municipal administrator and the security director
+
+### Changed
+
+- `GET /geo/sectors` also returns archived sectors, marked with `is_active`. New incidents ignore them
+
+### Upgrading
+
+- Run the migrations, then `python -m app.cli bootstrap` to give the roles their new permission. Docker Compose does both on start.
+
 ## [0.4.0] - 2026-12-29
 
 ### Added

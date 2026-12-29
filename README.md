@@ -20,7 +20,7 @@ Municipal safety teams in Chile take calls, send patrols and plan shifts. CIVITA
 - **Shifts.** Weekly calendar with coverage per turn. Overlaps are refused by the database itself.
 - **Community.** Neighbours' requests with referral to municipal departments, commitments with due dates, meetings, satisfaction, and infrastructure problems that keep coming back.
 - **Analytics.** Comparison between periods, median response times, load by weekday and hour.
-- **Administration.** Accounts, eight roles, categories, open sessions, audit log.
+- **Administration.** Accounts, eight roles, categories, sectors and places drawn on the map, open sessions, audit log.
 - **Notifications.** Live, with an inbox and per-user preferences.
 
 It does not profile people, recognize faces or predict crime by individuals, and contributions that add those will not be accepted.
@@ -88,7 +88,7 @@ The end-to-end suite covers dispatch seen live from two sessions, role limits, s
 
 ## Status
 
-Version 0.4.0. PDF reports, email and sector editing are not built yet: see the [roadmap](ROADMAP.md).
+Version 0.5.0. PDF reports and email are not built yet: see the [roadmap](ROADMAP.md).
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 

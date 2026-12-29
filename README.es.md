@@ -20,7 +20,7 @@ Los equipos municipales de seguridad en Chile reciben llamadas, envían patrulla
 - **Turnos.** Calendario semanal con dotación por turno. La propia base de datos rechaza los traslapes.
 - **Comunidad.** Solicitudes vecinales con derivación a departamentos municipales, compromisos con fecha límite, reuniones, satisfacción y problemas de infraestructura que se repiten.
 - **Estadísticas.** Comparación entre periodos, medianas de tiempos de respuesta y carga por día y hora.
-- **Administración.** Cuentas, ocho roles, categorías, sesiones abiertas y auditoría.
+- **Administración.** Cuentas, ocho roles, categorías, sectores y lugares dibujados en el mapa, sesiones abiertas y auditoría.
 - **Notificaciones.** En vivo, con bandeja y preferencias por persona.
 
 No perfila personas, no reconoce rostros ni predice delitos de individuos. No se aceptarán contribuciones que agreguen esas funciones.
@@ -57,7 +57,7 @@ La guía para trabajar sin contenedores está en [docs/development.md](docs/deve
 
 ## Estado
 
-Versión 0.4.0. Los informes PDF, el correo y la edición de sectores aún no están construidos: ver la [hoja de ruta](ROADMAP.md).
+Versión 0.5.0. Los informes PDF y el correo aún no están construidos: ver la [hoja de ruta](ROADMAP.md).
 
 [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Cambios](CHANGELOG.md) · [Licencia MIT](LICENSE)
 
