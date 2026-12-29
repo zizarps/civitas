@@ -9,10 +9,10 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { api } from '../api/client'
+import { api, API, query } from '../api/client'
 import { useSession } from '../api/session'
 import type { Summary, Totals } from '../api/types'
-import { Button, Empty, ErrorNote, Skeletons } from '../components/ui'
+import { Button, DownloadLink, Empty, ErrorNote, Skeletons } from '../components/ui'
 import { addDays, dayKey, formatMinutes } from '../lib/time'
 
 const WEEKDAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
@@ -199,6 +199,12 @@ export default function AnalyticsPage() {
               onChange={(event) => setRange({ ...range, to: event.target.value })}
             />
           </label>
+          {data && !summary.isError && (
+            <DownloadLink
+              href={`${API}/analytics/report.pdf${query({ date_from: data.date_from, date_to: data.date_to })}`}
+              label="Descargar PDF"
+            />
+          )}
         </div>
         <ErrorNote error={summary.error} onRetry={() => void summary.refetch()} />
         {summary.isPending && <Skeletons rows={5} className="h-32" />}

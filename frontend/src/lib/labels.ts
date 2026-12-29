@@ -231,6 +231,7 @@ export const placeKindLabel: Record<PlaceKind, string> = {
 
 /** An action missing here is shown with its internal name, never hidden. */
 export const auditActionLabel: Record<string, string> = {
+  'analytics.exported': 'Descargó un informe de estadísticas',
   'auth.login': 'Inició sesión',
   'auth.login_failed': 'Intento de ingreso fallido',
   'auth.logout': 'Cerró sesión',
@@ -252,6 +253,7 @@ export const auditActionLabel: Record<string, string> = {
   'incident.updated': 'Editó un incidente',
   'incident.status_changed': 'Cambió el estado de un incidente',
   'incident.exported': 'Exportó incidentes',
+  'incident.report_exported': 'Descargó la ficha de un incidente',
   'incident.attachment_added': 'Agregó un archivo',
   'incident.attachment_read': 'Descargó un archivo',
   'place.created': 'Agregó un lugar',

@@ -505,6 +505,7 @@ const AUDIT_GROUPS: [string, string][] = [
   ['auth.', 'Ingresos'],
   ['incident.', 'Incidentes'],
   ['dispatch.', 'Despacho'],
+  ['analytics.', 'Informes'],
   ['resource.', 'Recursos'],
   ['shift.', 'Turnos'],
   ['user.', 'Cuentas'],

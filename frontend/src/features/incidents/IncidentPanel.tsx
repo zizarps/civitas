@@ -1,4 +1,4 @@
-import { FileText, LocateFixed, Paperclip, Pencil, X } from 'lucide-react'
+import { FileDown, FileText, LocateFixed, Paperclip, Pencil, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { API } from '../../api/client'
 import { useSession } from '../../api/session'
@@ -239,6 +239,16 @@ export function IncidentPanel({
             <IconButton label="Editar incidente" onClick={() => setEditing(true)}>
               <Pencil size={16} />
             </IconButton>
+          )}
+          {can('incidents.export') && (
+            <a
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-raised hover:text-ink"
+              href={`${API}/incidents/${id}/report.pdf`}
+              aria-label="Descargar ficha en PDF"
+              title="Descargar ficha en PDF"
+            >
+              <FileDown size={17} aria-hidden />
+            </a>
           )}
           <IconButton label="Cerrar panel" onClick={onClose}>
             <X size={18} />

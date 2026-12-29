@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, Download, Plus, Search } from 'lucide-react'
+import { ArrowDown, ArrowUp, Plus, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { api, API, query, type Params } from '../../api/client'
@@ -7,7 +7,14 @@ import { useSession } from '../../api/session'
 import type { IncidentItem, IncidentStatus, Page, Priority } from '../../api/types'
 import { PriorityTag, StatusTag } from '../../components/marks'
 import { Splitter, usePanelWidth } from '../../components/Splitter'
-import { Button, Empty, ErrorNote, Skeletons, useContextMenu } from '../../components/ui'
+import {
+  Button,
+  DownloadLink,
+  Empty,
+  ErrorNote,
+  Skeletons,
+  useContextMenu,
+} from '../../components/ui'
 import { PRIORITIES, priorityLabel, STATUSES, statusLabel } from '../../lib/labels'
 import { addDays, formatDateTime, zonedToUtc } from '../../lib/time'
 import { copyText } from '../../stores'
@@ -122,13 +129,10 @@ export default function IncidentsPage() {
           <h1 className="text-lg font-semibold">Incidentes</h1>
           <div className="flex gap-2">
             {can('incidents.export') && (
-              <a
+              <DownloadLink
                 href={`${API}/incidents/export.csv${query(filters)}`}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong px-3 font-medium hover:bg-raised"
-              >
-                <Download size={15} aria-hidden />
-                <span className="max-md:sr-only">Exportar CSV</span>
-              </a>
+                label="Exportar CSV"
+              />
             )}
             {can('incidents.create') && (
               <Button variant="primary" onClick={() => set({ nuevo: '1' })}>

@@ -1,9 +1,10 @@
-import { LoaderCircle, X } from 'lucide-react'
+import { Download, LoaderCircle, X } from 'lucide-react'
 import {
   useEffect,
   useId,
   useRef,
   useState,
+  type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
   type ReactElement,
   type ReactNode,
@@ -57,6 +58,23 @@ export function IconButton({
       className={`inline-flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-raised hover:text-ink disabled:opacity-50 ${active ? 'bg-accent-soft text-accent' : 'text-muted'} ${className}`}
       {...rest}
     />
+  )
+}
+
+/** A file the server prepares, such as a report. */
+export function DownloadLink({
+  label,
+  ...rest
+}: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; label: string }) {
+  return (
+    <a
+      title={label}
+      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-line-strong bg-panel px-3 font-medium hover:bg-raised"
+      {...rest}
+    >
+      <Download size={15} aria-hidden />
+      <span className="max-md:sr-only">{label}</span>
+    </a>
   )
 }
 
