@@ -28,6 +28,7 @@ class Edge:
     start: int
     end: int
     metres: float
+    name: str
 
 
 @dataclass(frozen=True)
@@ -61,7 +62,8 @@ class City:
                 self.links[node].append(len(self.edges))
                 if data["names"][name]:
                     streets[node].add(data["names"][name])
-            self.edges.append(Edge(start, end, self.metres(self.nodes[start], self.nodes[end])))
+            length = self.metres(self.nodes[start], self.nodes[end])
+            self.edges.append(Edge(start, end, length, data["names"][name]))
 
         self.crossings = [
             Spot(self.nodes[node], " con ".join(sorted(names)[:2]))
@@ -69,13 +71,14 @@ class City:
             if len(names) > 1
             and any(_contains(ring, self.nodes[node]) for ring in self.sectors.values())
         ]
-        # Incidents gather around a few recurring spots, as they do in real towns.
-        hotspots = random.Random(f"demand:{town.slug}").sample(self.crossings, 5)
+        # Every sector has a spot that concentrates its incidents, some busier than others.
+        demand = random.Random(f"demand:{town.slug}")
+        hotspots = [self.spot_in(name, demand) for name in self.sectors]
         self.weights = [
             0.22
             + sum(
                 weight * math.exp(-((self.metres(place.position, spot.position) / 420) ** 2) / 2)
-                for weight, spot in zip((5, 4, 3, 2, 2), hotspots, strict=True)
+                for weight, spot in zip((3, 5, 2, 2, 4, 3), hotspots, strict=True)
             )
             for place in self.crossings
         ]

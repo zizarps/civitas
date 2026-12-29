@@ -40,6 +40,7 @@ SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 class DemoAccount(BaseModel):
     email: str
     role: str
+    summary: str
 
 
 class Meta(BaseModel):
@@ -99,7 +100,7 @@ def create_app() -> FastAPI:
             demo_mode=demo,
             demo_password=DEMO_PASSWORD if demo else None,
             demo_accounts=[
-                DemoAccount(email=account.email, role=account.role_name)
+                DemoAccount(email=account.email, role=account.role_name, summary=account.summary)
                 for account in DEMO_ACCOUNTS
             ]
             if demo

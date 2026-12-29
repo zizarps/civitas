@@ -134,7 +134,7 @@ class Simulator:
                 target = (
                     (incident.lng, incident.lat)
                     if incident is not None
-                    else self.city.spot(self.rng).position
+                    else self._patrol_target(resource)
                 )
                 path = self.city.route((resource.lng, resource.lat), target)
             speed = PATROL_METRES * (0.35 if resource.kind == "foot_team" else 1)
@@ -160,6 +160,13 @@ class Simulator:
                 Event("resources.moved", {"units": moved}, (Permission.RESOURCES_READ,)),
             )
         return arrived
+
+    def _patrol_target(self, resource: Resource) -> LngLat:
+        """Units patrol their own sector. Those without one cover the whole town."""
+        name = resource.sector.name if resource.sector else None
+        if name in self.city.sectors:
+            return self.city.spot_in(name, self.rng).position
+        return self.city.spot(self.rng).position
 
     async def _report(
         self, ctx: Context, assignment: Assignment, incident: Incident, arrived: bool

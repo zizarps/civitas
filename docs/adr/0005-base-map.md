@@ -17,6 +17,6 @@ From 0.3.0 the demo uses the same tile map as everyone else, over Santiago Centr
 
 - Incidents sit at street crossings and never carry a house number.
 - Organizations are named after the area and marked as fictional data. Neighborhood councils, schools and clinics have invented names.
-- Street networks are stored in the repository (`backend/app/demo/streets`), so units follow real streets without calling a routing service. `python -m devtools.extract_streets` rebuilds them. They keep the ODbL license of OpenStreetMap.
+- Street networks are stored in the repository (`backend/app/demo/streets`), so units follow real streets without calling a routing service. `python -m devtools.extract_streets` rebuilds them, and `python -m devtools.draw_streets` draws the sign-in page from them. They keep the ODbL license of OpenStreetMap.
 
 The cost is that the demo map needs an internet connection. Without one, the plain background applies as it does everywhere else. One-way streets are not modelled.

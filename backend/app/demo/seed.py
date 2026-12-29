@@ -158,6 +158,7 @@ class _Seeder:
                 if index % 5 == 3
                 else (ResourceKind.FOOT_TEAM, "P", "Patrulla a pie")
             )
+            sector = sectors[index % len(sectors)]
             number = len([item for item in resources if item.kind == kind]) + 1
             resources.append(
                 Resource(
@@ -169,11 +170,11 @@ class _Seeder:
                     status=ResourceStatus.MAINTENANCE
                     if index == self.town.units - 2
                     else ResourceStatus.AVAILABLE,
-                    sector_id=sectors[index % len(sectors)].id,
+                    sector_id=sector.id,
                     odometer_km=0
                     if kind == ResourceKind.FOOT_TEAM
                     else rng.randrange(8_000, 96_000),
-                    location=_point(self.city.spot(rng).position),
+                    location=_point(self.city.spot_in(sector.name, rng).position),
                     located_at=self.now,
                 )
             )

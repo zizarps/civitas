@@ -1,9 +1,10 @@
 import random
+from collections import Counter
 from itertools import pairwise
 
 import pytest
 
-from app.demo.city import City, city
+from app.demo.city import City, _contains, city
 from app.demo.data import TOWNS
 from app.demo.simulator import advance
 
@@ -19,6 +20,13 @@ def test_addresses_are_crossings_inside_the_sectors(place: City):
     for spot in place.crossings:
         # A house number would point at a real home.
         assert " con " in spot.address
+
+
+def test_demand_reaches_every_sector(place: City):
+    rng = random.Random(3)
+    drawn = Counter(place.spot(rng).position for _ in range(600))
+    for ring in place.sectors.values():
+        assert sum(count for point, count in drawn.items() if _contains(ring, point)) > 20
 
 
 def test_routes_follow_streets_and_reach_the_destination(place: City):
