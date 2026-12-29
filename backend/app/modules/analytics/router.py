@@ -5,11 +5,13 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends
 from sqlalchemy import extract, func, select
 
+from app.core import pdf
 from app.core.context import Context, require
 from app.core.db import utcnow
 from app.core.errors import AppError
 from app.core.permissions import Permission as P
-from app.core.schemas import Schema
+from app.modules.analytics import report
+from app.modules.analytics.schemas import DayCount, HourCell, NamedCount, Summary, Totals
 from app.modules.geo.models import Sector
 from app.modules.identity.models import Organization
 from app.modules.incidents.models import (
@@ -20,43 +22,7 @@ from app.modules.incidents.models import (
 )
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
-
-
-class Totals(Schema):
-    reported: int
-    resolved: int
-    open: int
-    minutes_to_assign: float | None
-    minutes_to_attend: float | None
-    minutes_to_close: float | None
-
-
-class DayCount(Schema):
-    day: date
-    reported: int
-    resolved: int
-
-
-class NamedCount(Schema):
-    name: str
-    total: int
-
-
-class HourCell(Schema):
-    weekday: int  # ISO: Monday is 1.
-    hour: int
-    total: int
-
-
-class Summary(Schema):
-    date_from: date
-    date_to: date
-    current: Totals
-    previous: Totals
-    by_day: list[DayCount]
-    by_category: list[NamedCount]
-    by_sector: list[NamedCount]
-    by_hour: list[HourCell]
+CanAnalyze = Annotated[Context, Depends(require(P.ANALYTICS_READ))]
 
 
 async def _totals(ctx: Context, start: datetime, end: datetime) -> Totals:
@@ -87,9 +53,7 @@ async def _totals(ctx: Context, start: datetime, end: datetime) -> Totals:
 
 @router.get("/summary")
 async def summary(
-    ctx: Annotated[Context, Depends(require(P.ANALYTICS_READ))],
-    date_from: date | None = None,
-    date_to: date | None = None,
+    ctx: CanAnalyze, date_from: date | None = None, date_to: date | None = None
 ) -> Summary:
     """Both dates are inclusive, in the organization's time zone."""
     zone_name = (
@@ -166,3 +130,23 @@ async def summary(
         by_sector=[NamedCount.model_validate(row) for row in by_sector],
         by_hour=[HourCell.model_validate(row) for row in by_hour],
     )
+
+
+@router.get("/report.pdf", response_class=pdf.PdfResponse)
+async def summary_report(
+    ctx: CanAnalyze, date_from: date | None = None, date_to: date | None = None
+) -> pdf.PdfResponse:
+    """The summary of the same period, ready to print."""
+    data = await summary(ctx, date_from, date_to)
+    head = await pdf.letterhead(ctx)
+    content = await pdf.render(
+        head, "Informe de incidentes", report.period(data), report.story(data)
+    )
+    ctx.audit(
+        "analytics.exported",
+        "report",
+        date_from=data.date_from.isoformat(),
+        date_to=data.date_to.isoformat(),
+    )
+    await ctx.commit()
+    return pdf.download(content, f"informe-{data.date_from}-a-{data.date_to}.pdf")

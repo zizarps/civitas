@@ -10,12 +10,13 @@ from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import AwareDatetime
 from sqlalchemy import func, select
 
+from app.core import pdf
 from app.core.context import Context, require
 from app.core.errors import AppError
 from app.core.permissions import Permission as P
 from app.core.schemas import Page, Paging, paging
 from app.modules.identity.models import Organization
-from app.modules.incidents import attachments, service
+from app.modules.incidents import attachments, report, service
 from app.modules.incidents.models import (
     Incident,
     IncidentCategory,
@@ -42,6 +43,7 @@ CanRead = Annotated[Context, Depends(require(P.INCIDENTS_READ, P.INCIDENTS_READ_
 CanUpdate = Annotated[Context, Depends(require(P.INCIDENTS_UPDATE))]
 # Crews can document incidents they are assigned to.
 CanDocument = Annotated[Context, Depends(require(P.INCIDENTS_UPDATE, P.DISPATCH_RESPOND))]
+CanExport = Annotated[Context, Depends(require(P.INCIDENTS_EXPORT))]
 CanConfigure = Annotated[Context, Depends(require(P.SETTINGS_MANAGE))]
 
 EXPORT_LIMIT = 20_000
@@ -127,9 +129,7 @@ def _csv_cell(value: object) -> str:
 
 
 @router.get("/incidents/export.csv", response_class=StreamingResponse)
-async def export_incidents(
-    ctx: Annotated[Context, Depends(require(P.INCIDENTS_EXPORT))], filters: Filter
-) -> StreamingResponse:
+async def export_incidents(ctx: CanExport, filters: Filter) -> StreamingResponse:
     rows = (
         await ctx.db.scalars(
             select(Incident)
@@ -218,6 +218,21 @@ async def create_incident(
 @router.get("/incidents/{incident_id}")
 async def get_incident(ctx: CanRead, incident_id: uuid.UUID) -> IncidentDetail:
     return await incident_detail(ctx, incident_id)
+
+
+@router.get("/incidents/{incident_id}/report.pdf", response_class=pdf.PdfResponse)
+async def incident_report(ctx: CanExport, incident_id: uuid.UUID) -> pdf.PdfResponse:
+    incident = await incident_detail(ctx, incident_id)
+    head = await pdf.letterhead(ctx)
+    content = await pdf.render(
+        head,
+        report.title(incident),
+        f"Incidente {incident.code}",
+        report.story(incident, head),
+    )
+    ctx.audit("incident.report_exported", "incident", incident_id, code=incident.code)
+    await ctx.commit()
+    return pdf.download(content, f"{incident.code}.pdf")
 
 
 @router.patch("/incidents/{incident_id}")

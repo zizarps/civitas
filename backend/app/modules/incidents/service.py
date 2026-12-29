@@ -41,6 +41,9 @@ PRIORITY_ORDER = case(
 )
 
 
+TIMELINE_LIMIT = 200
+
+
 def point_expression(point: Point) -> Any:
     return func.ST_SetSRID(func.ST_MakePoint(point.lng, point.lat), 4326)
 
@@ -380,7 +383,7 @@ async def detail(ctx: Context, incident_id: uuid.UUID) -> dict[str, Any]:
         select(IncidentEvent)
         .where(IncidentEvent.incident_id == incident.id)
         .order_by(IncidentEvent.created_at.desc())
-        .limit(200)
+        .limit(TIMELINE_LIMIT)
     )
     attachments = await ctx.db.scalars(
         select(IncidentAttachment)
