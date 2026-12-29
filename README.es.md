@@ -13,13 +13,13 @@ Los equipos municipales de seguridad en Chile reciben llamadas, envían patrulla
 ## Qué hace
 
 - **Centro de operaciones.** Cola por prioridad, mapa en vivo, alertas de incidentes que esperan demasiado y actividad reciente.
-- **Incidentes.** Registro sobre el mapa, filtros, búsqueda, observaciones, archivos, historial completo y exportación CSV.
+- **Incidentes.** Registro sobre el mapa, filtros, búsqueda, observaciones, archivos, historial completo, exportación CSV y una ficha en PDF de cada uno.
 - **Despacho.** Unidades disponibles ordenadas por distancia. Siempre decide una persona.
 - **Mapa.** Sectores, unidades, lugares, densidad histórica, medición de distancias y búsqueda sobre los datos propios.
 - **Recursos.** Vehículos, motos y patrullas a pie, con estado, kilometraje y bitácora.
 - **Turnos.** Calendario semanal con dotación por turno. La propia base de datos rechaza los traslapes.
 - **Comunidad.** Solicitudes vecinales con derivación a departamentos municipales, compromisos con fecha límite, reuniones, satisfacción y problemas de infraestructura que se repiten.
-- **Estadísticas.** Comparación entre periodos, medianas de tiempos de respuesta y carga por día y hora.
+- **Estadísticas.** Comparación entre periodos, medianas de tiempos de respuesta y carga por día y hora. Cualquier periodo se descarga como informe PDF.
 - **Administración.** Cuentas, ocho roles, categorías, sectores y lugares dibujados en el mapa, sesiones abiertas y auditoría.
 - **Notificaciones.** En vivo, con bandeja y preferencias por persona.
 
@@ -57,7 +57,7 @@ La guía para trabajar sin contenedores está en [docs/development.md](docs/deve
 
 ## Estado
 
-Versión 0.5.0. Los informes PDF y el correo aún no están construidos: ver la [hoja de ruta](ROADMAP.md).
+Versión 0.6.0. El correo aún no está construido: ver la [hoja de ruta](ROADMAP.md).
 
 [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Cambios](CHANGELOG.md) · [Licencia MIT](LICENSE)
 

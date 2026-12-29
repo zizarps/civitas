@@ -2,6 +2,18 @@
 
 This project follows [Semantic Versioning](https://semver.org) and the [Keep a Changelog](https://keepachangelog.com) format.
 
+## [0.6.0] - 2026-12-29
+
+### Added
+
+- The statistics of any period as a PDF, with the same figures and charts as the screen
+- A PDF sheet of each incident: data, response times, units, closure and full history. It needs the `incidents.export` permission
+- Both downloads are recorded in the audit log
+
+### Upgrading
+
+- The backend has a new dependency, ReportLab. Rebuild the images, or reinstall `backend`.
+
 ## [0.5.0] - 2026-12-29
 
 ### Added

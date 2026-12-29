@@ -13,13 +13,13 @@ Municipal safety teams in Chile take calls, send patrols and plan shifts. CIVITA
 ## What it does
 
 - **Operations center.** Queue by priority, live map, alerts for incidents that wait too long, activity feed.
-- **Incidents.** Registration on a map, filters, search, notes, attachments, full history, CSV export.
+- **Incidents.** Registration on a map, filters, search, notes, attachments, full history, CSV export and a PDF sheet for each one.
 - **Dispatch.** Available units sorted by distance. A person always decides who goes.
 - **Map.** Sectors, units, places, historical density, distance measuring, search over the platform's own data.
 - **Resources.** Vehicles, motorcycles and foot patrols, with status, mileage and a logbook.
 - **Shifts.** Weekly calendar with coverage per turn. Overlaps are refused by the database itself.
 - **Community.** Neighbours' requests with referral to municipal departments, commitments with due dates, meetings, satisfaction, and infrastructure problems that keep coming back.
-- **Analytics.** Comparison between periods, median response times, load by weekday and hour.
+- **Analytics.** Comparison between periods, median response times, load by weekday and hour. Any period downloads as a PDF report.
 - **Administration.** Accounts, eight roles, categories, sectors and places drawn on the map, open sessions, audit log.
 - **Notifications.** Live, with an inbox and per-user preferences.
 
@@ -88,7 +88,7 @@ The end-to-end suite covers dispatch seen live from two sessions, role limits, s
 
 ## Status
 
-Version 0.5.0. PDF reports and email are not built yet: see the [roadmap](ROADMAP.md).
+Version 0.6.0. Email is not built yet: see the [roadmap](ROADMAP.md).
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 

@@ -9,13 +9,12 @@ Each phase ends with something that runs and is tested.
 | 3. Incidents and operations center | Done |
 | 4. Map | Done |
 | 5. Resources, dispatch, shifts | Done. Missing: positions from real devices |
-| 6. Community, statistics, reports | Community, statistics and CSV done. Missing: PDF reports |
+| 6. Community, statistics, reports | Done |
 | 7. Security, performance, tests | In progress |
 | 8. Documentation and public demo | Documentation done. No hosted demo yet |
 
 ## Next
 
-- PDF reports
 - Email notifications
 - Position intake from GPS devices, with a documented protocol
 - Names of incident states configurable by municipality
