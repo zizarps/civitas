@@ -9,6 +9,7 @@ CIVITAS is a modular monolith: one API process, one database, one web applicatio
 | Module | Owns |
 | --- | --- |
 | `identity` | Organizations, users, roles, sessions |
+| `organizations` | Creating, configuring, deactivating and entering a municipality |
 | `incidents` | Incidents, categories, history, attachments |
 | `dispatch` | Assignments and their progress |
 | `resources` | Units and their logbook |
@@ -28,6 +29,12 @@ CIVITAS is a modular monolith: one API process, one database, one web applicatio
 2. The transaction sets `app.org_id`. Row-level security hides every other tenant from then on.
 3. The service checks the permission, locks what it will change and writes the change, the history and the audit entry in one transaction.
 4. After the commit, the events go to Redis. Each API process forwards them to the sockets whose user may see them.
+
+### Superadministrators
+
+A superadministrator belongs to no municipality, and their session points at the one they are working in. Changing it is recorded in that municipality's audit log. On a new installation there is none, so only the routes that list, create and enter municipalities work without one.
+
+Creating a municipality adds its first administrator and, if wanted, the usual categories in the same transaction. Deactivating it closes the sessions of its accounts and keeps its records. Nothing in the interface deletes one.
 
 ### Reports
 

@@ -5,14 +5,13 @@ The Compose file is a starting point for one server. Before real data goes in:
 1. Copy `.env.example` to `.env`. Set `ENVIRONMENT=production`, `DEMO_MODE=false` and two long random passwords made of letters and digits, because they become part of a URL.
 2. Put a TLS proxy in front, set `ALLOWED_ORIGINS` to the public address and `COOKIE_SECURE=true`. In production the API refuses to start with an insecure cookie or placeholder passwords.
 3. Nginx reports the address of whoever connects to it. Behind another proxy, configure `set_real_ip_from` in `frontend/nginx.conf.template`, or the audit log and the login limit will see only the proxy.
-4. Create the first organization and administrator:
+4. Create the superadministrator. The command asks for a password:
 
    ```sh
-   docker compose run --rm migrate python -m app.cli create-organization "Municipalidad" municipalidad --lng -70.65 --lat -33.45
    docker compose run --rm migrate python -m app.cli create-superadmin admin@municipalidad.example "Name"
    ```
 
-   Municipal departments and neighbourhood organizations are created on the Community screen. Sectors and places are loaded with SQL for now. An editor is on the roadmap.
+   Sign in with that account to create the first municipality and its administrator. That person adds the other accounts, the sectors and the places under Administration, and the municipal departments on the Community screen.
 5. Back up the `db` and `attachments` volumes, and test a restore.
 6. The browser asks OpenFreeMap for map tiles, which reveals the area being viewed. To avoid it, serve your own and set `VITE_MAP_STYLE_LIGHT`, `VITE_MAP_STYLE_DARK` and `MAP_TILES_ORIGIN`.
 
