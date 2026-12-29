@@ -15,4 +15,4 @@ Only the latest version receives fixes.
 - Attachments checked by content, stored outside the web root and served as downloads
 - Content Security Policy without inline scripts
 
-The demo accounts and their password are public on purpose. They exist only with `DEMO_MODE=true`, which also locks administration. Never enable it with real data.
+The demo accounts and their password are public on purpose. They exist only with `DEMO_MODE=true`, which also locks accounts and categories. Never enable it with real data.
