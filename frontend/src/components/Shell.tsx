@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Keyboard, LogOut, Moon, PanelLeft, Sun } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
-import { NavLink, useNavigate } from 'react-router'
+import { NavLink, useLocation, useNavigate } from 'react-router'
 import { api } from '../api/client'
 import { useRealtime } from '../api/realtime'
 import { useMeta, useSession } from '../api/session'
@@ -58,6 +58,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const demo = useMeta().data?.demo_mode
   const client = useQueryClient()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const title = MODULES.find((module) => module.path === pathname)?.label
   const [help, setHelp] = useState(false)
   const chord = useRef(0)
   const logout = useMutation({
@@ -94,6 +96,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-full flex-col">
+      <title>{title ? `${title} | CIVITAS` : 'CIVITAS'}</title>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-panel focus:p-2"
@@ -104,6 +107,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <IconButton
           label={sidebarOpen ? 'Contraer menú' : 'Expandir menú'}
           aria-expanded={sidebarOpen}
+          className="max-md:hidden"
           onClick={toggleSidebar}
         >
           <PanelLeft size={18} />
@@ -133,7 +137,11 @@ export function Shell({ children }: { children: ReactNode }) {
             {connected ? 'En vivo' : 'Reconectando'}
           </span>
           <Notifications />
-          <IconButton label="Atajos de teclado" onClick={() => setHelp(true)}>
+          <IconButton
+            label="Atajos de teclado"
+            className="max-md:hidden"
+            onClick={() => setHelp(true)}
+          >
             <Keyboard size={18} />
           </IconButton>
           <IconButton
@@ -151,10 +159,10 @@ export function Shell({ children }: { children: ReactNode }) {
           </IconButton>
         </div>
       </header>
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 max-md:flex-col-reverse">
         <nav
           aria-label="Módulos"
-          className={`shrink-0 space-y-0.5 border-r border-line bg-panel p-1.5 ${sidebarOpen ? 'w-48' : 'w-[52px]'}`}
+          className={`shrink-0 border-line bg-panel p-1.5 max-md:flex max-md:justify-around max-md:border-t md:space-y-0.5 md:border-r ${sidebarOpen ? 'md:w-48' : 'md:w-[52px]'}`}
         >
           {MODULES.filter((module) => can(...module.permissions)).map(
             ({ path, label, icon: Icon }) => (
@@ -168,12 +176,16 @@ export function Shell({ children }: { children: ReactNode }) {
                 }
               >
                 <Icon size={19} className="shrink-0" aria-hidden />
-                {sidebarOpen && <span>{label}</span>}
+                <span
+                  className={`max-md:hidden max-md:in-aria-[current=page]:inline ${sidebarOpen ? '' : 'md:hidden'}`}
+                >
+                  {label}
+                </span>
               </NavLink>
             ),
           )}
         </nav>
-        <main id="main" className="min-w-0 flex-1 overflow-hidden">
+        <main id="main" className="min-h-0 min-w-0 flex-1 overflow-hidden">
           {children}
         </main>
       </div>

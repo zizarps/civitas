@@ -57,3 +57,14 @@ export const useLive = create<Live>()((set) => ({
   },
   dismiss: (id) => set((state) => ({ toasts: state.toasts.filter((item) => item.id !== id) })),
 }))
+
+/** Browsers only offer the clipboard on HTTPS and localhost. */
+export async function copyText(text: string) {
+  const { toast } = useLive.getState()
+  try {
+    await navigator.clipboard.writeText(text)
+    toast(`${text} copiado`)
+  } catch {
+    toast(`El navegador no permitió copiar ${text}`, 'error')
+  }
+}

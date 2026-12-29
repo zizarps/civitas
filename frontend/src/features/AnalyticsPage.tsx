@@ -24,10 +24,10 @@ const shortDay = (day: string) =>
 
 function Panel({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="rounded-lg border border-line bg-panel p-4">
+    <section aria-label={title} className="min-w-0 rounded-lg border border-line bg-panel p-4">
       <h2 className="font-semibold">{title}</h2>
       {note && <p className="text-muted">{note}</p>}
-      <div className="mt-3">{children}</div>
+      <div className="mt-3 overflow-x-auto">{children}</div>
     </section>
   )
 }
@@ -88,7 +88,7 @@ function Bars({ rows }: { rows: { name: string; total: number }[] }) {
         <li
           key={row.name}
           title={`${row.name}: ${row.total} incidentes, ${Math.round((row.total / sum) * 100)} % del total`}
-          className="grid grid-cols-[10rem_1fr_3rem] items-center gap-3"
+          className="grid grid-cols-[10rem_1fr_3rem] max-md:grid-cols-[8rem_1fr_3rem] items-center gap-3"
         >
           <span className="truncate">{row.name}</span>
           <span className="h-3.5">
@@ -217,7 +217,10 @@ export default function AnalyticsPage() {
             >
               <Comparison summary={data} />
             </Panel>
-            <Panel title="Incidentes por día">
+            <Panel
+              title="Incidentes por día"
+              note="Resueltos cuenta, de los reportados cada día, los que ya se resolvieron."
+            >
               <div className="mb-2 flex gap-4" aria-hidden>
                 {[
                   ['Reportados', '--series-1'],
@@ -288,7 +291,7 @@ export default function AnalyticsPage() {
             <Panel title="Por sector">
               <Bars rows={data.by_sector} />
             </Panel>
-            <div className="lg:col-span-2">
+            <div className="min-w-0 lg:col-span-2">
               <Panel
                 title="Carga por día y hora"
                 note="Cantidad de incidentes según la hora del reporte."

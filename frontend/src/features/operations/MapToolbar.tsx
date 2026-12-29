@@ -28,7 +28,7 @@ function PlaceSearch({ onGo }: { onGo: (position: LngLat, incidentId: string | n
   }
   const visible = open && term.trim().length >= 2 && !search.isPending
   return (
-    <div className="relative w-72">
+    <div className="relative w-72 max-md:min-w-0 max-md:flex-1">
       <Search size={15} className="absolute top-2 left-2 text-muted" aria-hidden />
       <input
         data-search
@@ -172,7 +172,7 @@ export function MapToolbar({
         )}
       </div>
       <select
-        className="field w-auto"
+        className="field w-auto max-md:w-32"
         aria-label="Categoría en el mapa"
         value={category}
         onChange={(event) => onCategory(event.target.value)}

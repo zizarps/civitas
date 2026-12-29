@@ -2,36 +2,106 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api } from '../api/client'
 import { useMeta } from '../api/session'
-import type { Me } from '../api/types'
+import type { Me, Meta } from '../api/types'
 import { Button, ErrorNote, Field } from '../components/ui'
+
+type Credentials = { email: string; password: string }
+
+function DemoAccounts({
+  meta,
+  busy,
+  onEnter,
+}: {
+  meta: Meta
+  busy: boolean
+  onEnter: (credentials: Credentials) => void
+}) {
+  return (
+    <section className="mt-8 border-t border-line pt-6">
+      <h2 className="text-base font-semibold">Entrar a la demostración</h2>
+      <p className="mt-1 mb-3 text-muted">
+        Elige un rol. Las personas, unidades e incidentes son ficticios y los datos se reinician
+        cada cierto tiempo.
+      </p>
+      <ul className="-mx-3">
+        {meta.demo_accounts.map((account) => (
+          <li key={account.email}>
+            <button
+              type="button"
+              disabled={busy}
+              aria-labelledby={`role-${account.email}`}
+              aria-describedby={`summary-${account.email}`}
+              className="w-full rounded-md px-3 py-1.5 text-left hover:bg-accent-soft disabled:opacity-60"
+              onClick={() => onEnter({ email: account.email, password: meta.demo_password ?? '' })}
+            >
+              <span id={`role-${account.email}`} className="block font-medium">
+                {account.role}
+              </span>
+              <span id={`summary-${account.email}`} className="block text-[13px] text-muted">
+                {account.summary}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** The streets where the demo takes place. */
+function Streets() {
+  return (
+    <div className="relative hidden flex-1 overflow-hidden md:block">
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-line-strong [mask:url(/streets.svg)_60%_25%/165%_no-repeat]"
+      />
+      <p className="absolute right-0 bottom-0 bg-canvas px-2 py-1 text-[13px] text-muted">
+        Calles de Santiago,{' '}
+        <a
+          className="underline hover:text-ink"
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noreferrer"
+        >
+          © colaboradores de OpenStreetMap
+        </a>
+      </p>
+    </div>
+  )
+}
 
 export function LoginPage() {
   const client = useQueryClient()
   const meta = useMeta().data
+  const demo = meta?.demo_mode ?? false
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const login = useMutation({
-    mutationFn: (body: { email: string; password: string }) =>
-      api<Me>('/auth/login', { method: 'POST', body }),
+    mutationFn: (body: Credentials) => api<Me>('/auth/login', { method: 'POST', body }),
     onSuccess: (me) => client.setQueryData(['me'], me),
   })
   return (
-    <main className="grid min-h-full place-items-center p-6">
-      <div
-        className={`grid w-full overflow-hidden rounded-lg border border-line-strong bg-panel ${meta?.demo_mode ? 'max-w-3xl md:grid-cols-[1fr_1.05fr]' : 'max-w-sm'}`}
+    <div className={demo ? 'flex h-full' : 'grid min-h-full place-items-center p-6'}>
+      <main
+        className={
+          demo
+            ? 'h-full w-full overflow-y-auto border-line-strong bg-panel px-8 py-8 md:w-[26rem] md:shrink-0 md:border-r'
+            : 'w-full max-w-sm rounded-lg border border-line-strong bg-panel p-7'
+        }
       >
+        <div className="flex items-center gap-2.5">
+          <img src="/icon.svg" alt="" className="size-9" />
+          <h1 className="text-xl font-bold tracking-wide">CIVITAS</h1>
+        </div>
+        <p className="mt-2 text-muted">Gestión de seguridad y operaciones municipales.</p>
         <form
-          className="space-y-4 p-7"
+          className="mt-6 space-y-4"
           onSubmit={(event) => {
             event.preventDefault()
             login.mutate({ email, password })
           }}
         >
-          <div className="flex items-center gap-2.5">
-            <img src="/icon.svg" alt="" className="size-9" />
-            <h1 className="text-xl font-bold tracking-wide">CIVITAS</h1>
-          </div>
-          <p className="text-muted">Gestión de seguridad y operaciones municipales.</p>
           <Field label="Correo">
             <input
               className="field"
@@ -57,32 +127,9 @@ export function LoginPage() {
             Iniciar sesión
           </Button>
         </form>
-        {meta?.demo_mode && (
-          <section className="border-t border-line bg-raised p-7 md:border-t-0 md:border-l">
-            <h2 className="font-semibold">Entrar a la demostración</h2>
-            <p className="mt-1 mb-3 text-muted">
-              Personas, unidades e incidentes son ficticios. Los datos se reinician cada cierto
-              tiempo.
-            </p>
-            <ul className="space-y-1">
-              {meta.demo_accounts.map((account) => (
-                <li key={account.email}>
-                  <button
-                    type="button"
-                    disabled={login.isPending}
-                    className="w-full rounded-md border border-line bg-panel px-3 py-1.5 text-left hover:border-accent"
-                    onClick={() =>
-                      login.mutate({ email: account.email, password: meta.demo_password ?? '' })
-                    }
-                  >
-                    {account.role}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </div>
-    </main>
+        {meta && demo && <DemoAccounts meta={meta} busy={login.isPending} onEnter={login.mutate} />}
+      </main>
+      {demo && <Streets />}
+    </div>
   )
 }

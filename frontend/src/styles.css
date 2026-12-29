@@ -119,8 +119,11 @@
   .field[aria-invalid='true'] {
     @apply border-critical;
   }
+  .filters {
+    @apply grid grid-cols-2 gap-2 md:flex md:flex-wrap;
+  }
   .grid-table {
-    @apply w-full border-collapse text-left;
+    @apply w-full border-separate border-spacing-0 text-left;
   }
   .grid-table th {
     @apply sticky top-0 z-10 border-b border-line-strong bg-panel px-3 py-2 font-medium whitespace-nowrap text-muted;

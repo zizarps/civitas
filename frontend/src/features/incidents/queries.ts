@@ -75,8 +75,9 @@ export function useIncidentAction<T>(
   })
 }
 
-export const useIncident = (id: string) =>
+export const useIncident = (id: string | null) =>
   useQuery({
     queryKey: ['incident', id],
     queryFn: () => api<IncidentDetail>(`/incidents/${id}`),
+    enabled: !!id,
   })

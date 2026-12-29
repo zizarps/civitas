@@ -10,7 +10,7 @@ import { Splitter, usePanelWidth } from '../../components/Splitter'
 import { Button, Empty, ErrorNote, Skeletons, useContextMenu } from '../../components/ui'
 import { PRIORITIES, priorityLabel, STATUSES, statusLabel } from '../../lib/labels'
 import { addDays, formatDateTime, zonedToUtc } from '../../lib/time'
-import { useLive } from '../../stores'
+import { copyText } from '../../stores'
 import { IncidentForm } from './IncidentForm'
 import { IncidentPanel } from './IncidentPanel'
 import { useCategories, useSectors } from './queries'
@@ -20,7 +20,6 @@ const PAGE_SIZE = 25
 export default function IncidentsPage() {
   const { can, timeZone } = useSession()
   const navigate = useNavigate()
-  const toast = useLive((state) => state.toast)
   // Filters live in the address, so a view can be shared or reloaded.
   const [params, setParams] = useSearchParams()
   const get = (key: string) => params.get(key) ?? ''
@@ -77,12 +76,15 @@ export default function IncidentsPage() {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const hasFilters = Object.values(filters).some(Boolean)
 
-  const heading = (key: string, label: string) => {
+  const heading = (key: string, label: string, className = '') => {
     const active = sort.replace('-', '') === key
     const descending = sort.startsWith('-')
     const Icon = descending ? ArrowDown : ArrowUp
     return (
-      <th aria-sort={active ? (descending ? 'descending' : 'ascending') : undefined}>
+      <th
+        className={className}
+        aria-sort={active ? (descending ? 'descending' : 'ascending') : undefined}
+      >
         <button
           type="button"
           className="inline-flex items-center gap-1 hover:text-ink"
@@ -96,7 +98,7 @@ export default function IncidentsPage() {
   }
   const filter = (key: string, label: string, options: [string, string][]) => (
     <select
-      className="field w-auto max-w-44"
+      className="field w-auto max-w-44 max-md:w-full max-md:max-w-none"
       aria-label={label}
       value={get(key)}
       onChange={(event) => set({ [key]: event.target.value })}
@@ -114,7 +116,7 @@ export default function IncidentsPage() {
     <div className="flex h-full bg-panel">
       <section
         aria-label="Listado de incidentes"
-        className={`min-w-0 flex-1 flex-col ${selected ? 'hidden lg:flex' : 'flex'}`}
+        className={`@container min-w-0 flex-1 flex-col ${selected ? 'hidden lg:flex' : 'flex'}`}
       >
         <div className="flex items-center justify-between gap-3 px-4 pt-3">
           <h1 className="text-lg font-semibold">Incidentes</h1>
@@ -124,24 +126,26 @@ export default function IncidentsPage() {
                 href={`${API}/incidents/export.csv${query(filters)}`}
                 className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong px-3 font-medium hover:bg-raised"
               >
-                <Download size={15} aria-hidden /> Exportar CSV
+                <Download size={15} aria-hidden />
+                <span className="max-md:sr-only">Exportar CSV</span>
               </a>
             )}
             {can('incidents.create') && (
               <Button variant="primary" onClick={() => set({ nuevo: '1' })}>
-                <Plus size={16} aria-hidden /> Registrar incidente
+                <Plus size={16} aria-hidden /> Registrar
+                <span className="max-md:sr-only">incidente</span>
               </Button>
             )}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
-          <label className="relative">
+        <div className="filters items-center border-b border-line px-4 py-3">
+          <label className="relative max-md:col-span-2">
             <span className="sr-only">Buscar por código, dirección o descripción</span>
             <Search size={15} className="absolute top-2 left-2 text-muted" aria-hidden />
             <input
               data-search
               type="search"
-              className="field w-60 pl-7"
+              className="field w-60 pl-7! max-md:w-full"
               placeholder="Código, dirección o texto"
               value={text}
               onChange={(event) => setText(event.target.value)}
@@ -169,21 +173,21 @@ export default function IncidentsPage() {
             'Sector',
             (sectors.data?.features ?? []).map((item) => [item.id, String(item.properties.name)]),
           )}
-          <label className="flex items-center gap-1.5 text-muted">
+          <label className="flex items-center gap-1.5 text-muted max-md:block">
             Desde
             <input
               type="date"
-              className="field w-auto"
+              className="field w-auto max-md:w-full"
               value={get('desde')}
               max={get('hasta')}
               onChange={(event) => set({ desde: event.target.value })}
             />
           </label>
-          <label className="flex items-center gap-1.5 text-muted">
+          <label className="flex items-center gap-1.5 text-muted max-md:block">
             Hasta
             <input
               type="date"
-              className="field w-auto"
+              className="field w-auto max-md:w-full"
               value={get('hasta')}
               min={get('desde')}
               onChange={(event) => set({ hasta: event.target.value })}
@@ -232,14 +236,13 @@ export default function IncidentsPage() {
             <table className={`grid-table ${list.isPlaceholderData ? 'opacity-60' : ''}`}>
               <thead>
                 <tr>
-                  {heading('code', 'Código')}
                   {heading('priority', 'Prioridad')}
-                  <th>Categoría</th>
-                  <th>Dirección</th>
-                  <th className="hidden xl:table-cell">Sector</th>
+                  <th className="w-full">Incidente</th>
+                  <th className="@max-5xl:hidden">Sector</th>
                   <th>Estado</th>
-                  <th className="hidden xl:table-cell">Unidades</th>
-                  {heading('reported_at', 'Reportado')}
+                  <th className="@max-4xl:hidden">Unidades</th>
+                  {heading('code', 'Código', '@max-2xl:hidden')}
+                  {heading('reported_at', 'Reportado', '@max-md:hidden')}
                 </tr>
               </thead>
               <tbody>
@@ -262,10 +265,7 @@ export default function IncidentsPage() {
                           : []),
                         {
                           label: 'Copiar código',
-                          onSelect: () =>
-                            void navigator.clipboard
-                              .writeText(item.code)
-                              .then(() => toast(`${item.code} copiado`)),
+                          onSelect: () => void copyText(item.code),
                         },
                         {
                           label: 'Filtrar por esta categoría',
@@ -275,28 +275,32 @@ export default function IncidentsPage() {
                     }
                   >
                     <td>
+                      <PriorityTag priority={item.priority} />
+                    </td>
+                    <td className="max-w-0">
                       <button
                         type="button"
-                        className="font-medium whitespace-nowrap hover:underline"
+                        className="block max-w-full truncate font-medium hover:underline"
                         onClick={(event) => {
                           event.stopPropagation()
                           set({ incidente: item.id })
                         }}
                       >
-                        {item.code}
+                        {item.subcategory?.name ?? item.category.name}
                       </button>
+                      <p className="truncate text-[13px] text-muted">
+                        {item.address ?? 'Sin dirección'}
+                      </p>
                     </td>
-                    <td>
-                      <PriorityTag priority={item.priority} />
-                    </td>
-                    <td>{item.subcategory?.name ?? item.category.name}</td>
-                    <td className="max-w-56 truncate">{item.address}</td>
-                    <td className="hidden xl:table-cell">{item.sector?.name}</td>
+                    <td className="whitespace-nowrap @max-5xl:hidden">{item.sector?.name}</td>
                     <td>
                       <StatusTag status={item.status} />
                     </td>
-                    <td className="hidden xl:table-cell">{item.active_resources.join(', ')}</td>
-                    <td className="whitespace-nowrap">
+                    <td className="whitespace-nowrap @max-4xl:hidden">
+                      {item.active_resources.join(', ')}
+                    </td>
+                    <td className="whitespace-nowrap text-muted @max-2xl:hidden">{item.code}</td>
+                    <td className="whitespace-nowrap @max-md:hidden">
                       {formatDateTime(item.reported_at, timeZone)}
                     </td>
                   </tr>

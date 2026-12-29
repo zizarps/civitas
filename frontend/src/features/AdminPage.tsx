@@ -3,10 +3,10 @@ import { Check, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '../api/client'
 import { useMeta, useSession } from '../api/session'
-import type { Audit, Category, Page, Priority, Role, Session, User } from '../api/types'
+import type { Audit, Category, Page, Permission, Priority, Role, Session, User } from '../api/types'
 import { PriorityTag } from '../components/marks'
 import { Button, Dialog, ErrorNote, Field, fieldErrors, Skeletons, Tabs } from '../components/ui'
-import { PRIORITIES, priorityLabel } from '../lib/labels'
+import { auditActionLabel, PRIORITIES, priorityLabel } from '../lib/labels'
 import { formatDateTime } from '../lib/time'
 import { useLive } from '../stores'
 import { useCategories } from './incidents/queries'
@@ -196,27 +196,31 @@ function Users({ editable }: { editable: boolean }) {
   )
 }
 
-const PERMISSION_LABELS: [string, string][] = [
-  ['operations.read', 'Ver el centro de operaciones'],
-  ['incidents.read', 'Ver todos los incidentes'],
-  ['incidents.read_assigned', 'Ver incidentes de su unidad'],
-  ['incidents.create', 'Registrar incidentes'],
-  ['incidents.update', 'Editar incidentes'],
-  ['incidents.close', 'Cerrar y reabrir incidentes'],
-  ['incidents.export', 'Exportar incidentes'],
-  ['dispatch.manage', 'Asignar unidades'],
-  ['dispatch.respond', 'Informar avance de su unidad'],
-  ['resources.read', 'Ver recursos'],
-  ['resources.log', 'Escribir en la bitácora'],
-  ['resources.manage', 'Administrar recursos'],
-  ['shifts.read', 'Ver turnos'],
-  ['shifts.manage', 'Administrar turnos'],
-  ['analytics.read', 'Ver estadísticas'],
-  ['users.read', 'Ver cuentas'],
-  ['users.manage', 'Administrar cuentas'],
-  ['settings.manage', 'Configurar categorías'],
-  ['audit.read', 'Ver auditoría'],
-]
+/** Typed by permission, so that a new one cannot be left out of the table. */
+const PERMISSION_LABELS: Record<Permission, string> = {
+  'operations.read': 'Ver el centro de operaciones',
+  'incidents.read': 'Ver todos los incidentes',
+  'incidents.read_assigned': 'Ver incidentes de su unidad',
+  'incidents.create': 'Registrar incidentes',
+  'incidents.update': 'Editar incidentes',
+  'incidents.close': 'Cerrar y reabrir incidentes',
+  'incidents.export': 'Exportar incidentes',
+  'dispatch.manage': 'Asignar unidades',
+  'dispatch.respond': 'Informar avance de su unidad',
+  'resources.read': 'Ver recursos',
+  'resources.log': 'Escribir en la bitácora',
+  'resources.manage': 'Administrar recursos',
+  'shifts.read': 'Ver turnos',
+  'shifts.manage': 'Administrar turnos',
+  'community.read': 'Ver la gestión comunitaria',
+  'community.manage': 'Gestionar solicitudes y reuniones',
+  'analytics.read': 'Ver estadísticas',
+  'users.read': 'Ver cuentas',
+  'users.manage': 'Administrar cuentas',
+  'settings.manage': 'Configurar categorías',
+  'audit.read': 'Ver auditoría',
+  'platform.manage': 'Administrar todas las organizaciones',
+}
 
 function Roles() {
   const roles = useQuery({ queryKey: ['roles'], queryFn: () => api<Role[]>('/roles') })
@@ -240,7 +244,7 @@ function Roles() {
           </tr>
         </thead>
         <tbody>
-          {PERMISSION_LABELS.map(([permission, label]) => (
+          {Object.entries(PERMISSION_LABELS).map(([permission, label]) => (
             <tr key={permission}>
               <td>{label}</td>
               {roles.data.map((role) => (
@@ -502,6 +506,8 @@ const AUDIT_GROUPS: [string, string][] = [
   ['shift.', 'Turnos'],
   ['user.', 'Cuentas'],
   ['category.', 'Categorías'],
+  ['community_request.', 'Solicitudes'],
+  ['staff.', 'Personal'],
 ]
 
 function AuditLog() {
@@ -559,7 +565,7 @@ function AuditLog() {
             <tr key={item.id}>
               <td className="whitespace-nowrap">{formatDateTime(item.created_at, timeZone)}</td>
               <td>{item.actor_name}</td>
-              <td>{item.action}</td>
+              <td>{auditActionLabel[item.action] ?? item.action}</td>
               <td className="break-words text-muted">
                 {Object.entries(item.details)
                   .map(([key, value]) => `${key}: ${String(value)}`)

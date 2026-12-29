@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { Plus, TriangleAlert } from 'lucide-react'
-import { useState } from 'react'
+import { ListChecks, Map as MapIcon, Plus, TriangleAlert } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { api } from '../../api/client'
 import { useSession } from '../../api/session'
@@ -23,21 +23,32 @@ import {
   useContextMenu,
   type MenuItem,
 } from '../../components/ui'
-import type { LngLat } from '../../lib/geo'
-import { describeEvent, resourceKindLabel } from '../../lib/labels'
+import { boundsOf, type LngLat } from '../../lib/geo'
+import {
+  describeEvent,
+  FINAL_STATUSES,
+  resourceKindLabel,
+  resourceStatusLabel,
+} from '../../lib/labels'
 import { elapsed, formatTime } from '../../lib/time'
 import { useNow } from '../../lib/useNow'
 import { MapView } from '../../map/MapView'
-import { useLive, usePreferences } from '../../stores'
+import { copyText, useLive, usePreferences } from '../../stores'
 import { IncidentForm } from '../incidents/IncidentForm'
 import { IncidentPanel } from '../incidents/IncidentPanel'
-import { useCategories, useMapIncidents, useResources, useSectors } from '../incidents/queries'
+import {
+  useCategories,
+  useIncident,
+  useMapIncidents,
+  useResources,
+  useSectors,
+} from '../incidents/queries'
 import { MapToolbar } from './MapToolbar'
 
-function Figure({ value, label, tone }: { value: number | string; label: string; tone?: string }) {
+function Figure({ value, label }: { value: number | string; label: string }) {
   return (
     <div className="flex items-baseline gap-1.5 whitespace-nowrap">
-      <strong className={`text-lg leading-none font-semibold ${tone ?? ''}`}>{value}</strong>
+      <strong className="text-lg leading-none font-semibold">{value}</strong>
       <span className="text-muted">{label}</span>
     </div>
   )
@@ -67,11 +78,15 @@ function StatusStrip({
     >
       <Figure value={overview.open_incidents} label="abiertos" />
       <Figure value={overview.unassigned} label="sin unidad" />
-      <Figure
-        value={`${overview.resources.available ?? 0} de ${units}`}
-        label="unidades disponibles"
-      />
-      <Figure value={overview.staff_on_duty} label="personas en turno" />
+      <div className="max-md:hidden">
+        <Figure
+          value={`${overview.resources.available ?? 0} de ${units}`}
+          label="unidades disponibles"
+        />
+      </div>
+      <div className="max-lg:hidden">
+        <Figure value={overview.staff_on_duty} label="personas en turno" />
+      </div>
       <div className="max-xl:hidden">
         <Figure value={overview.units_crewed} label="unidades con dotación" />
       </div>
@@ -82,16 +97,17 @@ function StatusStrip({
       )}
       <div className="ml-auto flex items-center gap-2">
         {overview.alerts.length > 0 ? (
-          <Button variant="danger" onClick={onAlerts}>
+          <Button variant="danger" className="max-md:hidden" onClick={onAlerts}>
             <TriangleAlert size={15} aria-hidden />
             {overview.alerts.length === 1 ? '1 alerta' : `${overview.alerts.length} alertas`}
           </Button>
         ) : (
-          <span className="whitespace-nowrap text-muted">Sin alertas</span>
+          <span className="whitespace-nowrap text-muted max-md:hidden">Sin alertas</span>
         )}
         {onCreate && (
           <Button variant="primary" onClick={onCreate}>
-            <Plus size={16} aria-hidden /> Registrar incidente
+            <Plus size={16} aria-hidden /> Registrar
+            <span className="max-md:sr-only">incidente</span>
           </Button>
         )}
       </div>
@@ -111,7 +127,7 @@ function Queue({
 }: {
   tab: QueueTab
   onTab: (tab: QueueTab) => void
-  alerts: Overview['alerts']
+  alerts?: Overview['alerts']
   selected: string | null
   onSelect: (id: string) => void
   menuFor: (item: IncidentItem) => MenuItem[]
@@ -128,6 +144,7 @@ function Queue({
   const items = queue.data?.items ?? []
   const waiting = items.filter((item) => ['received', 'pending'].includes(item.status))
   const active = items.filter((item) => !waiting.includes(item))
+  const count = (list: IncidentItem[]) => (queue.data ? list.length : undefined)
   const shown = tab === 'waiting' ? waiting : active
   return (
     <section aria-label="Cola de incidentes" className="flex h-full flex-col">
@@ -136,9 +153,9 @@ function Queue({
         value={tab}
         onChange={onTab}
         items={[
-          { id: 'waiting', label: 'Sin unidad', count: waiting.length },
-          { id: 'active', label: 'En curso', count: active.length },
-          { id: 'alerts', label: 'Alertas', count: alerts.length },
+          { id: 'waiting', label: 'Sin unidad', count: count(waiting) },
+          { id: 'active', label: 'En curso', count: count(active) },
+          { id: 'alerts', label: 'Alertas', count: alerts?.length },
         ]}
       />
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -150,13 +167,13 @@ function Queue({
         )}
         {tab === 'alerts' ? (
           <>
-            {alerts.length === 0 && (
+            {alerts?.length === 0 && (
               <Empty title="Sin alertas">
                 Aparecen cuando un incidente espera demasiado o una unidad no confirma.
               </Empty>
             )}
             <ul>
-              {alerts.map((alert) => (
+              {alerts?.map((alert) => (
                 <li key={`${alert.kind}-${alert.incident_id}-${alert.resource_code}`}>
                   <button
                     type="button"
@@ -166,13 +183,16 @@ function Queue({
                     <span className="mt-1">
                       <PriorityMark priority={alert.priority} />
                     </span>
-                    <span>
+                    <span className="min-w-0">
                       <span className="block font-medium">
                         {alert.kind === 'waiting'
                           ? `Espera una unidad hace ${elapsed(alert.since, now)}`
                           : `${alert.resource_code} no confirma hace ${elapsed(alert.since, now)}`}
                       </span>
-                      <span className="text-muted">{alert.incident_code}</span>
+                      <span className="block truncate text-muted">
+                        {alert.title}
+                        {alert.address && `, ${alert.address}`}
+                      </span>
                     </span>
                   </button>
                 </li>
@@ -273,9 +293,19 @@ function SidePanel({
                     onClick={() => onIncident(item.incident_id)}
                   >
                     <span className="text-muted">{formatTime(item.created_at, timeZone)}</span>
-                    <span>
-                      {describeEvent(item.kind, item.details)}
-                      <span className="block text-[13px] text-muted">{item.incident_code}</span>
+                    <span className="min-w-0" title={item.incident_code}>
+                      {item.kind === 'created' ? (
+                        <>
+                          <span className="font-medium">{item.title}</span>, nuevo
+                        </>
+                      ) : (
+                        describeEvent(item.kind, item.details)
+                      )}
+                      <span className="block truncate text-[13px] text-muted">
+                        {item.kind === 'created'
+                          ? (item.address ?? item.incident_code)
+                          : `${item.title}, ${item.address ?? item.incident_code}`}
+                      </span>
                     </span>
                   </button>
                 </li>
@@ -322,7 +352,8 @@ export default function OperationsPage() {
   const [category, setCategory] = useState('')
   const [days, setDays] = useState(90)
   const [measure, setMeasure] = useState<LngLat[] | null>(null)
-  const [focus, setFocus] = useState<{ position: LngLat; at: number } | null>(null)
+  const [mapShown, setMapShown] = useState(false) // On phones, the queue and the map take turns.
+  const [target, setTarget] = useState<{ position: LngLat; at: number } | null>(null)
   const left = usePanelWidth('queue', 320, 260, 480)
   const right = usePanelWidth('operations-side', 380, 300, 600)
 
@@ -350,12 +381,29 @@ export default function OperationsPage() {
     placeholderData: (previous) => previous,
   })
 
-  const goTo = (position: LngLat) => setFocus({ position, at: Date.now() })
+  const goTo = (position: LngLat) => setTarget({ position, at: Date.now() })
   const select = (id: string | null) => {
+    setTarget(null)
     setParams(id ? { incidente: id } : {}, { replace: true })
-    const found = incidents.data?.features.find((item) => item.id === id)
-    if (found) goTo(found.geometry.coordinates as LngLat)
   }
+  const locate = (position: LngLat) => {
+    // On phones the panel would cover the whole map.
+    if (matchMedia('(width < 48rem)').matches) select(null)
+    goTo(position)
+    setMapShown(true)
+  }
+  const bounds = useMemo(() => boundsOf(sectors.data?.features ?? []), [sectors.data])
+  const { lng, lat, status } = useIncident(selected).data ?? {}
+  // Follows the selection, also when it comes from a link or the map does not list it.
+  const chosen = useMemo(
+    () =>
+      lng !== undefined && lat !== undefined ? { position: [lng, lat] as LngLat, at: 0 } : null,
+    [lng, lat],
+  )
+
+  // The map lists open incidents only.
+  const closedAt: LngLat | null =
+    status && FINAL_STATUSES.includes(status) ? [lng as number, lat as number] : null
 
   return (
     <div className="flex h-full flex-col">
@@ -372,28 +420,27 @@ export default function OperationsPage() {
         />
       )}
       <div className="relative flex min-h-0 flex-1">
-        <div style={left.style} className="shrink-0 bg-panel max-xl:w-64!">
+        <div style={left.style} className="shrink-0 bg-panel max-xl:w-72! max-md:w-full!">
           <Queue
             tab={tab}
             onTab={setTab}
-            alerts={overview.data?.alerts ?? []}
+            alerts={overview.data?.alerts}
             selected={selected}
             onSelect={select}
             menuFor={(item) => [
               { label: 'Abrir', onSelect: () => select(item.id) },
-              { label: 'Centrar en el mapa', onSelect: () => goTo([item.lng, item.lat]) },
+              { label: 'Centrar en el mapa', onSelect: () => locate([item.lng, item.lat]) },
               {
                 label: 'Copiar código',
-                onSelect: () =>
-                  void navigator.clipboard
-                    .writeText(item.code)
-                    .then(() => toast(`${item.code} copiado`)),
+                onSelect: () => void copyText(item.code),
               },
             ]}
           />
         </div>
         <Splitter label="Ancho de la cola" panel={left} side="left" from="xl" />
-        <div className="relative min-w-0 flex-1">
+        <div
+          className={`relative min-w-0 flex-1 max-md:absolute max-md:inset-0 ${mapShown ? '' : 'max-md:invisible'}`}
+        >
           <MapToolbar
             categories={categories.data ?? []}
             category={category}
@@ -403,8 +450,8 @@ export default function OperationsPage() {
             measure={measure}
             onMeasure={setMeasure}
             onGo={(position, id) => {
-              goTo(position)
-              if (id) setParams({ incidente: id }, { replace: true })
+              if (id) select(id)
+              else goTo(position)
             }}
             truncated={incidents.data?.truncated ?? false}
           />
@@ -412,6 +459,7 @@ export default function OperationsPage() {
             label="Mapa de incidentes y unidades"
             center={[me.organization?.center_lng ?? 0, me.organization?.center_lat ?? 0]}
             zoom={me.organization?.zoom ?? 13}
+            bounds={bounds}
             incidents={incidents.data}
             sectors={layers.sectors ? sectors.data : undefined}
             places={layers.places ? places.data : undefined}
@@ -422,24 +470,26 @@ export default function OperationsPage() {
             onSelectUnit={(id) => {
               const unit = units.data?.find((item) => item.id === id)
               if (unit?.incident_id) select(unit.incident_id)
-              else if (unit) toast(`${unit.code}, ${unit.name}: disponible`)
+              else if (unit)
+                toast(`${unit.name}, ${resourceStatusLabel[unit.status].toLowerCase()}`)
             }}
             onPick={measure ? (position) => setMeasure([...measure, position]) : undefined}
             measure={measure ?? undefined}
-            focus={focus}
+            picked={closedAt}
+            focus={target ?? chosen}
           />
         </div>
         <Splitter label="Ancho del panel lateral" panel={right} side="right" from="xl" />
         <div
           style={right.style}
-          className={`shrink-0 bg-panel ${selected ? 'max-xl:absolute max-xl:inset-y-0 max-xl:right-0 max-xl:z-20 max-xl:w-96! max-xl:border-l max-xl:border-line-strong' : 'max-xl:hidden'}`}
+          className={`shrink-0 bg-panel ${selected ? 'max-xl:absolute max-xl:inset-y-0 max-xl:right-0 max-xl:z-20 max-xl:w-96! max-xl:max-w-full max-xl:border-l max-xl:border-line-strong' : 'max-xl:hidden'}`}
         >
           {selected ? (
             <IncidentPanel
               key={selected}
               id={selected}
               onClose={() => select(null)}
-              onLocate={goTo}
+              onLocate={locate}
             />
           ) : (
             <SidePanel
@@ -451,14 +501,22 @@ export default function OperationsPage() {
             />
           )}
         </div>
+        {!selected && (
+          <Button
+            className="absolute bottom-16 left-1/2 z-10 h-10 -translate-x-1/2 bg-raised! px-4 shadow-lg md:hidden"
+            onClick={() => setMapShown(!mapShown)}
+          >
+            {mapShown ? <ListChecks size={17} aria-hidden /> : <MapIcon size={17} aria-hidden />}
+            {mapShown ? 'Ver la cola' : 'Ver el mapa'}
+          </Button>
+        )}
       </div>
       {creating && (
         <IncidentForm
           onClose={() => setCreating(false)}
           onSaved={(saved) => {
             setCreating(false)
-            setParams({ incidente: saved.id }, { replace: true })
-            goTo([saved.lng, saved.lat])
+            select(saved.id)
           }}
         />
       )}

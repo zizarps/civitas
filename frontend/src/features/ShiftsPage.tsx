@@ -422,7 +422,7 @@ export default function ShiftsPage() {
           <table className="w-full min-w-[960px] table-fixed border-collapse">
             <thead>
               <tr>
-                <th className="sticky top-0 left-0 z-20 w-52 border-r border-b border-line-strong bg-panel px-3 py-2 text-left font-medium text-muted">
+                <th className="sticky top-0 left-0 z-20 w-52 max-md:w-32 border-r border-b border-line-strong bg-panel px-3 py-2 text-left font-medium text-muted">
                   Persona
                 </th>
                 {days.map((day) => (
@@ -443,7 +443,7 @@ export default function ShiftsPage() {
                     {manages ? (
                       <button
                         type="button"
-                        className="font-medium hover:underline"
+                        className="text-left font-medium hover:underline"
                         onClick={() => setPerson({ staff: item })}
                       >
                         {item.full_name}

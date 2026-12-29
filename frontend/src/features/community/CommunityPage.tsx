@@ -67,10 +67,10 @@ function Requests({ address }: { address: Address }) {
   const pages = Math.max(1, Math.ceil((query.data?.total ?? 0) / SIZE))
   return (
     <>
-      <div className="flex flex-wrap gap-2 border-b border-line px-4 py-2.5 [&_select]:w-auto">
+      <div className="filters border-b border-line px-4 py-2.5 md:[&_select]:w-auto">
         <form
           role="search"
-          className="relative"
+          className="relative max-md:col-span-2"
           onSubmit={(event) => {
             event.preventDefault()
             filter({ q: text.trim() })
@@ -79,7 +79,7 @@ function Requests({ address }: { address: Address }) {
           <Search size={15} aria-hidden className="absolute top-2 left-2 text-muted" />
           <input
             type="search"
-            className="field w-60 pl-7!"
+            className="field w-60 pl-7! max-md:w-full"
             aria-label="Buscar solicitudes"
             placeholder="Código, asunto o dirección"
             value={text}
@@ -163,9 +163,9 @@ function Requests({ address }: { address: Address }) {
               <tr>
                 <th>Solicitud</th>
                 <th>Estado</th>
-                <th>Sector</th>
-                <th>Departamento</th>
-                <th>Recibida</th>
+                <th className="@max-3xl:hidden">Sector</th>
+                <th className="@max-4xl:hidden">Departamento</th>
+                <th className="@max-md:hidden">Recibida</th>
               </tr>
             </thead>
             <tbody>
@@ -188,9 +188,13 @@ function Requests({ address }: { address: Address }) {
                   <td>
                     <RequestStatusTag status={item.status} />
                   </td>
-                  <td>{item.sector?.name ?? 'Sin sector'}</td>
-                  <td>{item.department?.name ?? 'Sin derivar'}</td>
-                  <td className="whitespace-nowrap">{formatDateTime(item.created_at, timeZone)}</td>
+                  <td className="whitespace-nowrap @max-3xl:hidden">
+                    {item.sector?.name ?? 'Sin sector'}
+                  </td>
+                  <td className="@max-4xl:hidden">{item.department?.name ?? 'Sin derivar'}</td>
+                  <td className="whitespace-nowrap @max-md:hidden">
+                    {formatDateTime(item.created_at, timeZone)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -313,31 +317,35 @@ export default function CommunityPage() {
     <div className="flex h-full bg-panel">
       <section
         aria-label="Gestión comunitaria"
-        className={`min-w-0 flex-1 flex-col ${selected ? 'hidden lg:flex' : 'flex'}`}
+        className={`@container min-w-0 flex-1 flex-col ${selected ? 'hidden lg:flex' : 'flex'}`}
       >
-        <div className="flex min-h-14 flex-wrap items-center gap-x-5 gap-y-1 px-4 pt-3 pb-1">
-          <h1 className="text-lg font-semibold">Comunidad</h1>
-          {summary && (
-            <>
-              <Figure value={String(summary.open_requests)} label="solicitudes abiertas" />
-              <Figure value={String(summary.unreferred_requests)} label="sin derivar" />
-              <Figure
-                value={String(summary.overdue_commitments)}
-                label={
-                  summary.overdue_commitments === 1 ? 'compromiso vencido' : 'compromisos vencidos'
-                }
-                alert={summary.overdue_commitments > 0}
-              />
-              {summary.satisfaction !== null && (
+        <div className="flex min-h-14 items-start justify-between gap-4 px-4 pt-3 pb-1">
+          <div className="flex min-h-8 flex-wrap items-center gap-x-5 @max-2xl:[&>p]:hidden">
+            <h1 className="text-lg font-semibold">Comunidad</h1>
+            {summary && (
+              <>
+                <Figure value={String(summary.open_requests)} label="solicitudes abiertas" />
+                <Figure value={String(summary.unreferred_requests)} label="sin derivar" />
                 <Figure
-                  value={`${summary.satisfaction.toLocaleString('es-CL')} de 5`}
-                  label={`satisfacción, ${summary.satisfaction_answers} respuestas`}
+                  value={String(summary.overdue_commitments)}
+                  label={
+                    summary.overdue_commitments === 1
+                      ? 'compromiso vencido'
+                      : 'compromisos vencidos'
+                  }
+                  alert={summary.overdue_commitments > 0}
                 />
-              )}
-            </>
-          )}
+                {summary.satisfaction !== null && (
+                  <Figure
+                    value={`${summary.satisfaction.toLocaleString('es-CL')} de 5`}
+                    label={`satisfacción, ${summary.satisfaction_answers} respuestas`}
+                  />
+                )}
+              </>
+            )}
+          </div>
           {action && can('community.manage') && (
-            <Button variant="primary" className="ml-auto" onClick={() => setCreating(true)}>
+            <Button variant="primary" onClick={() => setCreating(true)}>
               <Plus size={16} aria-hidden /> {action}
             </Button>
           )}

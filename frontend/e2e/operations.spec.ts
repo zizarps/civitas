@@ -70,3 +70,23 @@ test('theme, layers and measuring work on the map', async ({ page }) => {
   await page.getByRole('button', { name: 'Usar tema claro' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 })
+
+test('on a phone the queue and the map take turns', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await enterAs(page, 'Supervisor')
+  const queue = page.getByRole('button', { name: 'Sin unidad' })
+  const map = page.getByRole('region', { name: 'Mapa' })
+  await expect(queue).toBeVisible()
+  await expect(map).toBeHidden()
+  await page.getByRole('button', { name: 'Ver el mapa' }).click()
+  await expect(map).toBeVisible()
+  await page.getByRole('button', { name: 'Ver la cola' }).click()
+  await expect(map).toBeHidden()
+
+  await page.getByRole('link', { name: 'Incidentes' }).click()
+  await expect(page).toHaveTitle('Incidentes | CIVITAS')
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow).toBe(0)
+})

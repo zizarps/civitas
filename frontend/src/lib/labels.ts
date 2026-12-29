@@ -219,3 +219,41 @@ export function describeEvent(kind: string, details: Record<string, unknown>): s
       return kind
   }
 }
+
+/** An action missing here is shown with its internal name, never hidden. */
+export const auditActionLabel: Record<string, string> = {
+  'auth.login': 'Inició sesión',
+  'auth.login_failed': 'Intento de ingreso fallido',
+  'auth.logout': 'Cerró sesión',
+  'auth.password_changed': 'Cambió su contraseña',
+  'category.created': 'Creó una categoría',
+  'category.updated': 'Cambió una categoría',
+  'community_request.created': 'Registró una solicitud',
+  'community_request.updated': 'Cambió una solicitud',
+  'community_request.rated': 'Evaluó una solicitud',
+  'department.created': 'Creó un departamento',
+  'department.updated': 'Cambió un departamento',
+  'dispatch.assigned': 'Asignó una unidad',
+  'dispatch.acknowledged': 'Confirmó una asignación',
+  'dispatch.en_route': 'Informó unidad en camino',
+  'dispatch.on_scene': 'Informó llegada al lugar',
+  'dispatch.completed': 'Terminó una atención',
+  'dispatch.released': 'Liberó una unidad',
+  'incident.created': 'Registró un incidente',
+  'incident.updated': 'Editó un incidente',
+  'incident.status_changed': 'Cambió el estado de un incidente',
+  'incident.exported': 'Exportó incidentes',
+  'incident.attachment_added': 'Agregó un archivo',
+  'incident.attachment_read': 'Descargó un archivo',
+  'platform.organization_entered': 'Entró a una organización',
+  'resource.created': 'Agregó un recurso',
+  'resource.updated': 'Cambió un recurso',
+  'session.revoked': 'Cerró la sesión de otra persona',
+  'shift.created': 'Creó un turno',
+  'shift.updated': 'Cambió un turno',
+  'shift.deleted': 'Eliminó un turno',
+  'staff.created': 'Agregó a una persona',
+  'staff.updated': 'Cambió la ficha de una persona',
+  'user.created': 'Creó una cuenta',
+  'user.updated': 'Cambió una cuenta',
+}

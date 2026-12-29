@@ -94,7 +94,7 @@ export function Notifications() {
       {open && (
         <section
           aria-label="Bandeja de notificaciones"
-          className="absolute right-0 z-40 mt-1 flex max-h-[75vh] w-[22rem] flex-col rounded-lg border border-line-strong bg-panel shadow-xl"
+          className="absolute right-0 z-40 mt-1 flex max-h-[75vh] w-[22rem] flex-col rounded-lg border border-line-strong bg-panel shadow-xl max-md:fixed max-md:inset-x-2 max-md:top-12 max-md:w-auto"
         >
           <header className="flex items-center justify-between border-b border-line py-1.5 pr-1.5 pl-3">
             <h2 className="font-semibold">Notificaciones</h2>
