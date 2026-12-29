@@ -52,6 +52,8 @@ cd backend && python -m app.cli export-openapi ../docs/openapi.json
 cd ../frontend && npm run gen:api
 ```
 
+The fonts of the PDF reports come from the web font. After updating it, run `python -m devtools.build_fonts` in `backend`, with `fonttools` and `brotli` installed.
+
 ## Tests
 
 `pytest` uses `civitas_test` and never touches `civitas`. Set `TEST_REDIS_URL` to test against a real Redis.

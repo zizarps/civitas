@@ -16,7 +16,7 @@ CIVITAS is a modular monolith: one API process, one database, one web applicatio
 | `geo` | Sectors, places, density, search |
 | `community` | Requests and their history, commitments, meetings, organizations, departments |
 | `operations` | Overview, alerts, activity |
-| `analytics` | Summaries over incidents |
+| `analytics` | Summaries over incidents, and their report |
 | `notifications` | Inbox and preferences |
 | `audit` | Append-only log |
 
@@ -28,6 +28,10 @@ CIVITAS is a modular monolith: one API process, one database, one web applicatio
 2. The transaction sets `app.org_id`. Row-level security hides every other tenant from then on.
 3. The service checks the permission, locks what it will change and writes the change, the history and the audit entry in one transaction.
 4. After the commit, the events go to Redis. Each API process forwards them to the sockets whose user may see them.
+
+### Reports
+
+`app/core/pdf.py` holds the letterhead, type and tables of every PDF, written with ReportLab in a worker thread. Each module only describes its content in a `report.py`. Text from people is always escaped, because ReportLab reads markup that can load files. The API needs no browser or office suite to print.
 
 ### Concurrency
 
