@@ -38,6 +38,8 @@ class Alert(Schema):
     kind: Literal["waiting", "unacknowledged"]
     incident_id: uuid.UUID
     incident_code: str
+    title: str
+    address: str | None
     priority: Priority
     since: datetime
     resource_code: str | None = None
@@ -57,6 +59,8 @@ class Activity(Schema):
     id: uuid.UUID
     incident_id: uuid.UUID
     incident_code: str
+    title: str
+    address: str | None
     kind: str
     actor_name: str
     message: str | None
@@ -81,8 +85,8 @@ async def overview(ctx: CanOperate) -> Overview:
     ):
         by_priority[Priority(priority)] = count
     waiting = (
-        await ctx.db.execute(
-            select(Incident.id, Incident.code, Incident.priority, Incident.reported_at)
+        await ctx.db.scalars(
+            select(Incident)
             .where(mine, Incident.status.in_((IncidentStatus.RECEIVED, IncidentStatus.PENDING)))
             .order_by(Incident.reported_at)
         )
@@ -108,14 +112,16 @@ async def overview(ctx: CanOperate) -> Overview:
             kind="waiting",
             incident_id=row.id,
             incident_code=row.code,
+            title=row.title,
+            address=row.address,
             priority=row.priority,
             since=row.reported_at,
         )
         for row in waiting
         if row.priority in MAX_WAIT and now - row.reported_at > MAX_WAIT[row.priority]
     ]
-    for incident_id, code, priority, since, resource_code in await ctx.db.execute(
-        select(Incident.id, Incident.code, Incident.priority, Assignment.created_at, Resource.code)
+    for incident, since, resource_code in await ctx.db.execute(
+        select(Incident, Assignment.created_at, Resource.code)
         .join(Assignment, Assignment.incident_id == Incident.id)
         .join(Resource, Resource.id == Assignment.resource_id)
         .where(
@@ -127,9 +133,11 @@ async def overview(ctx: CanOperate) -> Overview:
         alerts.append(
             Alert(
                 kind="unacknowledged",
-                incident_id=incident_id,
-                incident_code=code,
-                priority=priority,
+                incident_id=incident.id,
+                incident_code=incident.code,
+                title=incident.title,
+                address=incident.address,
+                priority=incident.priority,
                 since=since,
                 resource_code=resource_code,
             )
@@ -150,7 +158,7 @@ async def overview(ctx: CanOperate) -> Overview:
 @router.get("/activity")
 async def activity(ctx: CanOperate) -> list[Activity]:
     rows = await ctx.db.execute(
-        select(IncidentEvent, Incident.code)
+        select(IncidentEvent, Incident)
         .join(Incident, Incident.id == IncidentEvent.incident_id)
         .where(IncidentEvent.organization_id == ctx.org_id)
         .order_by(IncidentEvent.created_at.desc())
@@ -160,14 +168,16 @@ async def activity(ctx: CanOperate) -> list[Activity]:
         Activity(
             id=event.id,
             incident_id=event.incident_id,
-            incident_code=code,
+            incident_code=incident.code,
+            title=incident.title,
+            address=incident.address,
             kind=event.kind,
             actor_name=event.actor_name,
             message=event.message,
             details=event.details,
             created_at=event.created_at,
         )
-        for event, code in rows
+        for event, incident in rows
     ]
 
 

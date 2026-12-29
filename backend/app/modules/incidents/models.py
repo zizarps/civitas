@@ -131,6 +131,10 @@ class Incident(TenantMixin, Base):
     def is_open(self) -> bool:
         return self.status not in FINAL_STATUSES
 
+    @property
+    def title(self) -> str:
+        return (self.subcategory or self.category).name
+
 
 class IncidentEvent(TenantMixin, Base):
     """Append-only timeline."""

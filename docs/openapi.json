@@ -3,7 +3,7 @@
  "info": {
   "title": "CIVITAS API",
   "description": "Municipal public safety and community operations management.",
-  "version": "0.3.0"
+  "version": "0.4.0"
  },
  "paths": {
   "/api/v1/meta": {
@@ -3801,6 +3801,21 @@
       "type": "string",
       "title": "Incident Code"
      },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
      "kind": {
       "type": "string",
       "title": "Kind"
@@ -3836,6 +3851,8 @@
      "id",
      "incident_id",
      "incident_code",
+     "title",
+     "address",
      "kind",
      "actor_name",
      "message",
@@ -3863,6 +3880,21 @@
       "type": "string",
       "title": "Incident Code"
      },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
      "priority": {
       "$ref": "#/components/schemas/Priority"
      },
@@ -3888,6 +3920,8 @@
      "kind",
      "incident_id",
      "incident_code",
+     "title",
+     "address",
      "priority",
      "since"
     ],
@@ -4757,12 +4791,17 @@
      "role": {
       "type": "string",
       "title": "Role"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary"
      }
     },
     "type": "object",
     "required": [
      "email",
-     "role"
+     "role",
+     "summary"
     ],
     "title": "DemoAccount"
    },

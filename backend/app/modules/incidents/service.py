@@ -317,6 +317,7 @@ async def _release_units(ctx: Context, incident: Incident) -> None:
         resource = await ctx.load(Resource, assignment.resource_id, lock=True)
         if resource.status in BUSY_STATUSES:
             resource.status = ResourceStatus.AVAILABLE
+        add_event(ctx, incident, f"unit_{assignment.status}", resource=resource.code)
         emit(
             ctx.db,
             Event("resource.updated", {"id": resource.id}, (Permission.RESOURCES_READ,)),

@@ -1113,6 +1113,10 @@ export interface components {
             incident_id: string;
             /** Incident Code */
             incident_code: string;
+            /** Title */
+            title: string;
+            /** Address */
+            address: string | null;
             /** Kind */
             kind: string;
             /** Actor Name */
@@ -1143,6 +1147,10 @@ export interface components {
             incident_id: string;
             /** Incident Code */
             incident_code: string;
+            /** Title */
+            title: string;
+            /** Address */
+            address: string | null;
             priority: components["schemas"]["Priority"];
             /**
              * Since
@@ -1449,6 +1457,8 @@ export interface components {
             email: string;
             /** Role */
             role: string;
+            /** Summary */
+            summary: string;
         };
         /** DepartmentCreate */
         DepartmentCreate: {

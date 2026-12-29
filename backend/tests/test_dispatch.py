@@ -98,6 +98,10 @@ async def test_closing_an_incident_frees_its_units(town: Tenant):
     )
     assert response.json()["assignments"][0]["status"] == "released"
     assert await unit_status(operator, 0) == "available"
+    history = [event["kind"] for event in response.json()["timeline"]]
+    assert "unit_released" in history
+    latest = (await operator.get("/operations/activity")).json()[0]
+    assert latest["title"] == detail["category"]["name"]
 
 
 async def test_busy_unit_cannot_be_sent_to_maintenance(town: Tenant):
