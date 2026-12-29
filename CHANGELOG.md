@@ -2,6 +2,27 @@
 
 This project follows [Semantic Versioning](https://semver.org) and the [Keep a Changelog](https://keepachangelog.com) format.
 
+## [0.7.0] - 2026-12-29
+
+### Added
+
+- Municipalities screen for superadministrators: create one with its first administrator and the usual categories, change it, deactivate it and enter it
+- Each municipal administrator can change the name, the time zone and the opening view of the map
+- A deactivated municipality keeps its records, and its accounts cannot sign in
+
+### Fixed
+
+- Signing out left the last screen, with its data, in view until the page was reloaded
+- A superadministrator could not list or enter municipalities while none was selected, as on a new installation
+
+### Removed
+
+- The `create-organization` command. The screen replaces it
+
+### Upgrading
+
+- Run the migrations. Docker Compose does it on start.
+
 ## [0.6.0] - 2026-12-29
 
 ### Added

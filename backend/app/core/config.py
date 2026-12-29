@@ -9,7 +9,7 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    version: str = "0.6.0"
+    version: str = "0.7.0"
     environment: Literal["development", "production"] = "development"
     demo_mode: bool = False
 

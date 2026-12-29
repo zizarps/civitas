@@ -18,7 +18,6 @@ Each phase ends with something that runs and is tested.
 - Email notifications
 - Position intake from GPS devices, with a documented protocol
 - Names of incident states configurable by municipality
-- Screens to create and configure organizations
 - Two-factor authentication
 - Transactional outbox for events
 - Locked backend dependencies
