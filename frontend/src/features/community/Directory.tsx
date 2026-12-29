@@ -11,7 +11,8 @@ import {
   Skeletons,
 } from '../../components/ui'
 import { organizationKindLabel } from '../../lib/labels'
-import { SectorSelect, useCommunityAction, useDepartments, useOrganizations } from './shared'
+import { SectorSelect } from '../SectorSelect'
+import { useCommunityAction, useDepartments, useOrganizations } from './shared'
 
 export function OrganizationDialog({
   item,

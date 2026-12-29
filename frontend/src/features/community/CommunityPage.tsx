@@ -18,7 +18,8 @@ import { Directory, OrganizationDialog } from './Directory'
 import { MeetingDialog, Meetings } from './Meetings'
 import { RequestForm } from './RequestForm'
 import { RequestPanel } from './RequestPanel'
-import { DepartmentSelect, RequestStatusTag, SectorSelect, useCommunity } from './shared'
+import { SectorSelect } from '../SectorSelect'
+import { DepartmentSelect, RequestStatusTag, useCommunity } from './shared'
 
 const SIZE = 25
 type View = 'solicitudes' | 'recurrentes' | 'reuniones' | 'compromisos' | 'organizaciones'
@@ -117,6 +118,7 @@ function Requests({ address }: { address: Address }) {
           ))}
         </select>
         <SectorSelect
+          archived
           aria-label="Sector"
           empty="Todos los sectores"
           value={get('sector')}

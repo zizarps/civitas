@@ -27,6 +27,9 @@ export type Activity = Schemas['Activity']
 export type Summary = Schemas['Summary']
 export type Totals = Schemas['Totals']
 export type FeatureCollection = Schemas['FeatureCollection']
+export type Feature = Schemas['Feature']
+export type SectorSaved = Schemas['SectorSaved']
+export type PlaceKind = Schemas['PlaceKind']
 export type SearchResult = Schemas['SearchResult']
 export type Inbox = Schemas['Inbox']
 export type NotificationKind = Schemas['NotificationKind']
@@ -77,6 +80,7 @@ export type Permission =
   | 'analytics.read'
   | 'users.read'
   | 'users.manage'
+  | 'territory.manage'
   | 'settings.manage'
   | 'audit.read'
   | 'platform.manage'

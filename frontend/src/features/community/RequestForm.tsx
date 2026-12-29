@@ -7,7 +7,8 @@ import type {
 } from '../../api/types'
 import { Button, Dialog, ErrorNote, Field, fieldErrors } from '../../components/ui'
 import { requestKindLabel, topicLabel } from '../../lib/labels'
-import { OrganizationSelect, SectorSelect, useCommunityAction } from './shared'
+import { SectorSelect } from '../SectorSelect'
+import { OrganizationSelect, useCommunityAction } from './shared'
 
 export function RequestForm({
   request,

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { query } from '../api/client'
-import { distanceMetres, formatDistance } from './geo'
+import {
+  boundsOf,
+  distanceMetres,
+  draftToGeoJson,
+  formatDistance,
+  ringOf,
+  type LngLat,
+} from './geo'
 import { addDays, dayKey, elapsed, mondayOf, toLocalInput, zonedToUtc } from './time'
 
 const ZONE = 'America/Santiago'
@@ -52,4 +59,32 @@ it('builds query strings without empty values', () => {
   expect(query({ q: '', status: ['a', 'b'], page: 1, open_only: false })).toBe(
     '?status=a&status=b&page=1',
   )
+})
+
+describe('sector outlines', () => {
+  const ring: LngLat[] = [
+    [0, 0],
+    [4, 0],
+    [4, 2],
+  ]
+  const closed = [...ring, [0, 0]]
+  const sector = (coordinates: unknown) => ({ geometry: { type: 'MultiPolygon', coordinates } })
+
+  it('edits a sector of one piece and refuses parts and holes', () => {
+    expect(ringOf(sector([[closed]]))).toEqual(ring)
+    expect(ringOf(sector([[closed], [closed]]))).toBeNull()
+    expect(ringOf(sector([[closed, closed]]))).toBeNull()
+  })
+  it('measures the box around every part', () => {
+    expect(boundsOf([sector([[closed], [[[-1, 5]]]])])).toEqual([-1, 0, 4, 5])
+    expect(boundsOf([])).toBeNull()
+  })
+  it('offers the middle of each side only once closed', () => {
+    const points = (isClosed: boolean) =>
+      draftToGeoJson({ ring, closed: isClosed }).features.filter(
+        ({ geometry }) => geometry.type === 'Point',
+      ).length
+    expect([points(false), points(true)]).toEqual([3, 6])
+    expect(draftToGeoJson(null).features).toEqual([])
+  })
 })

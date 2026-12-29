@@ -13,7 +13,7 @@ import { addDays, formatDateTime, zonedToUtc } from '../../lib/time'
 import { copyText } from '../../stores'
 import { IncidentForm } from './IncidentForm'
 import { IncidentPanel } from './IncidentPanel'
-import { useCategories, useSectors } from './queries'
+import { useCategories, useAllSectors } from './queries'
 
 const PAGE_SIZE = 25
 
@@ -46,7 +46,7 @@ export default function IncidentsPage() {
   }, [text])
 
   const categories = useCategories()
-  const sectors = useSectors()
+  const sectors = useAllSectors()
   const menu = useContextMenu()
   const panel = usePanelWidth('incident', 420, 340, 640)
   const sort = get('orden') || '-reported_at'
@@ -171,7 +171,10 @@ export default function IncidentsPage() {
           {filter(
             'sector',
             'Sector',
-            (sectors.data?.features ?? []).map((item) => [item.id, String(item.properties.name)]),
+            (sectors.data?.features ?? []).map((item) => [
+              item.id,
+              `${String(item.properties.name)}${item.properties.is_active ? '' : ' (archivado)'}`,
+            ]),
           )}
           <label className="flex items-center gap-1.5 text-muted max-md:block">
             Desde

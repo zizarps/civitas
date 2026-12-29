@@ -21,7 +21,8 @@ import {
 import { logKindLabel, resourceKindLabel } from '../lib/labels'
 import { formatDateTime } from '../lib/time'
 import { useLive } from '../stores'
-import { useResources, useSectors } from './incidents/queries'
+import { useResources } from './incidents/queries'
+import { SectorSelect } from './SectorSelect'
 
 function useResourceAction<T, R = unknown>(
   request: (input: T) => { path: string; method: string; body: unknown },
@@ -45,7 +46,6 @@ function useResourceAction<T, R = unknown>(
 }
 
 function CreateDialog({ onClose }: { onClose: () => void }) {
-  const sectors = useSectors()
   const [form, setForm] = useState({
     code: '',
     name: '',
@@ -129,18 +129,11 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
           />
         </Field>
         <Field label="Sector">
-          <select
-            className="field"
+          <SectorSelect
+            empty="Sin sector fijo"
             value={form.sector_id}
-            onChange={(event) => set({ sector_id: event.target.value })}
-          >
-            <option value="">Sin sector fijo</option>
-            {sectors.data?.features.map((item) => (
-              <option key={item.id} value={item.id}>
-                {String(item.properties.name)}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => set({ sector_id: value })}
+          />
         </Field>
         <Field label="Kilometraje" error={errors.odometer_km}>
           <input
@@ -170,7 +163,6 @@ const MANUAL_ACTION: Partial<Record<ResourceStatus, string>> = {
 function ResourcePanel({ resource, onClose }: { resource: Resource; onClose: () => void }) {
   const { can, timeZone } = useSession()
   const navigate = useNavigate()
-  const sectors = useSectors()
   const [kind, setKind] = useState<Exclude<LogKind, 'status'>>('novelty')
   const [message, setMessage] = useState('')
   const [odometer, setOdometer] = useState('')
@@ -221,20 +213,13 @@ function ResourcePanel({ resource, onClose }: { resource: Resource; onClose: () 
             <dt>Sector</dt>
             <dd>
               {can('resources.manage') ? (
-                <select
-                  className="field"
+                <SectorSelect
+                  empty="Sin sector fijo"
                   aria-label="Sector asignado"
                   value={resource.sector?.id ?? ''}
                   disabled={update.isPending}
-                  onChange={(event) => update.mutate({ sector_id: event.target.value || null })}
-                >
-                  <option value="">Sin sector fijo</option>
-                  {sectors.data?.features.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {String(item.properties.name)}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(value) => update.mutate({ sector_id: value || null })}
+                />
               ) : (
                 (resource.sector?.name ?? 'Sin sector fijo')
               )}

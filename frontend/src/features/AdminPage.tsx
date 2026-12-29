@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { api } from '../api/client'
 import { useMeta, useSession } from '../api/session'
 import type { Audit, Category, Page, Permission, Priority, Role, Session, User } from '../api/types'
@@ -10,6 +10,8 @@ import { auditActionLabel, PRIORITIES, priorityLabel } from '../lib/labels'
 import { formatDateTime } from '../lib/time'
 import { useLive } from '../stores'
 import { useCategories } from './incidents/queries'
+
+const TerritoryEditor = lazy(() => import('./TerritoryEditor'))
 
 function useSave<T>(key: string, request: (input: T) => Promise<unknown>, message: string) {
   const client = useQueryClient()
@@ -217,6 +219,7 @@ const PERMISSION_LABELS: Record<Permission, string> = {
   'analytics.read': 'Ver estadísticas',
   'users.read': 'Ver cuentas',
   'users.manage': 'Administrar cuentas',
+  'territory.manage': 'Dibujar sectores y lugares',
   'settings.manage': 'Configurar categorías',
   'audit.read': 'Ver auditoría',
   'platform.manage': 'Administrar todas las organizaciones',
@@ -508,6 +511,8 @@ const AUDIT_GROUPS: [string, string][] = [
   ['category.', 'Categorías'],
   ['community_request.', 'Solicitudes'],
   ['staff.', 'Personal'],
+  ['sector.', 'Sectores'],
+  ['place.', 'Lugares'],
 ]
 
 function AuditLog() {
@@ -580,7 +585,7 @@ function AuditLog() {
   )
 }
 
-type Tab = 'users' | 'roles' | 'categories' | 'sessions' | 'audit'
+type Tab = 'users' | 'roles' | 'territory' | 'categories' | 'sessions' | 'audit'
 
 export default function AdminPage() {
   const { can } = useSession()
@@ -588,6 +593,7 @@ export default function AdminPage() {
   const tabs: { id: Tab; label: string; allowed: boolean }[] = [
     { id: 'users', label: 'Cuentas', allowed: can('users.read') },
     { id: 'roles', label: 'Roles', allowed: can('users.read') },
+    { id: 'territory', label: 'Territorio', allowed: can('territory.manage') },
     { id: 'categories', label: 'Categorías', allowed: can('settings.manage') },
     { id: 'sessions', label: 'Sesiones', allowed: can('users.read') },
     { id: 'audit', label: 'Auditoría', allowed: can('audit.read') },
@@ -599,14 +605,19 @@ export default function AdminPage() {
     <div className="flex h-full flex-col bg-panel">
       <h1 className="px-4 pt-3 pb-1 text-lg font-semibold">Administración</h1>
       <Tabs label="Secciones" value={tab} onChange={setTab} items={available} />
-      {demo && manages && (
+      {demo && manages && tab !== 'territory' && (
         <p className="border-b border-line bg-raised px-4 py-2">
-          La administración es de solo lectura en la demostración.
+          Las cuentas y categorías son de solo lectura en la demostración.
         </p>
       )}
       <div className="min-h-0 flex-1 overflow-auto">
         {tab === 'users' && <Users editable={!demo && can('users.manage')} />}
         {tab === 'roles' && <Roles />}
+        {tab === 'territory' && (
+          <Suspense fallback={<Skeletons />}>
+            <TerritoryEditor />
+          </Suspense>
+        )}
         {tab === 'categories' && <Categories editable={!demo && can('settings.manage')} />}
         {tab === 'sessions' && <Sessions editable={!demo && can('users.manage')} />}
         {tab === 'audit' && <AuditLog />}

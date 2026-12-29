@@ -16,7 +16,8 @@ import {
 } from '../components/ui'
 import { addDays, dayKey, formatTime, mondayOf, toLocalInput, zonedToUtc } from '../lib/time'
 import { useLive } from '../stores'
-import { useResources, useSectors } from './incidents/queries'
+import { useResources } from './incidents/queries'
+import { SectorSelect } from './SectorSelect'
 
 const TURNS = [
   { label: 'Mañana', start: '07:00', end: '15:00' },
@@ -47,7 +48,6 @@ function ShiftDialog({
   const client = useQueryClient()
   const toast = useLive((state) => state.toast)
   const resources = useResources()
-  const sectors = useSectors()
   const [draft, setDraft] = useState(initial)
   const [confirming, setConfirming] = useState(false)
   const set = (changes: Partial<Draft>) => setDraft({ ...draft, ...changes })
@@ -181,18 +181,11 @@ function ShiftDialog({
             </select>
           </Field>
           <Field label="Sector">
-            <select
-              className="field"
+            <SectorSelect
+              empty="Sin sector fijo"
               value={draft.sector_id}
-              onChange={(event) => set({ sector_id: event.target.value })}
-            >
-              <option value="">Sin sector fijo</option>
-              {sectors.data?.features.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {String(item.properties.name)}
-                </option>
-              ))}
-            </select>
+              onChange={(value) => set({ sector_id: value })}
+            />
           </Field>
         </div>
         <Field label="Novedades">

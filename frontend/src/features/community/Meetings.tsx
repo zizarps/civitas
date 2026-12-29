@@ -5,7 +5,8 @@ import { Button, Dialog, Empty, ErrorNote, Field, Skeletons, Tabs } from '../../
 import { formatDateTime, toLocalInput, zonedToUtc } from '../../lib/time'
 import { useNow } from '../../lib/useNow'
 import { CommitmentDialog } from './Commitments'
-import { OrganizationSelect, SectorSelect, useCommunity, useCommunityAction } from './shared'
+import { SectorSelect } from '../SectorSelect'
+import { OrganizationSelect, useCommunity, useCommunityAction } from './shared'
 
 const KIND: Record<Meeting['kind'], string> = { meeting: 'Reunión', activity: 'Actividad' }
 

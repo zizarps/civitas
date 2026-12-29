@@ -41,6 +41,7 @@ import {
   useIncident,
   useMapIncidents,
   useResources,
+  usePlaces,
   useSectors,
 } from '../incidents/queries'
 import { MapToolbar } from './MapToolbar'
@@ -366,12 +367,7 @@ export default function OperationsPage() {
   const categories = useCategories()
   const sectors = useSectors()
   const units = useResources()
-  const places = useQuery({
-    queryKey: ['places'],
-    queryFn: () => api<FeatureCollection>('/geo/points-of-interest'),
-    enabled: layers.places,
-    staleTime: Infinity,
-  })
+  const places = usePlaces(layers.places)
   const density = useQuery({
     queryKey: ['density', days, category],
     queryFn: () =>

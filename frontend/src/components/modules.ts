@@ -76,7 +76,7 @@ export const MODULES: Module[] = [
     label: 'Administración',
     icon: Settings2,
     key: 'a',
-    permissions: ['users.read', 'audit.read', 'settings.manage'],
+    permissions: ['users.read', 'audit.read', 'settings.manage', 'territory.manage'],
   },
 ]
 

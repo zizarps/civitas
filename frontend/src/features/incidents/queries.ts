@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError, type Params } from '../../api/client'
 import type {
   Category,
@@ -16,10 +16,25 @@ export const useCategories = () =>
     staleTime: 300_000,
   })
 
-export const useSectors = () =>
+const sectorsQuery = queryOptions({
+  queryKey: ['sectors'],
+  queryFn: () => api<FeatureCollection>('/geo/sectors'),
+  staleTime: Infinity,
+})
+const inUse = (data: FeatureCollection): FeatureCollection => ({
+  ...data,
+  features: data.features.filter((sector) => sector.properties.is_active),
+})
+
+/** With the archived ones, which past records still name. */
+export const useAllSectors = () => useQuery(sectorsQuery)
+export const useSectors = () => useQuery({ ...sectorsQuery, select: inUse })
+
+export const usePlaces = (enabled = true) =>
   useQuery({
-    queryKey: ['sectors'],
-    queryFn: () => api<FeatureCollection>('/geo/sectors'),
+    queryKey: ['places'],
+    queryFn: () => api<FeatureCollection>('/geo/points-of-interest'),
+    enabled,
     staleTime: Infinity,
   })
 

@@ -919,10 +919,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Sectors */
+        /**
+         * Sectors
+         * @description Archived sectors come too, because past records still point at them.
+         */
         get: operations["sectors"];
         put?: never;
-        post?: never;
+        /** Create Sector */
+        post: operations["create_sector"];
         delete?: never;
         options?: never;
         head?: never;
@@ -956,7 +960,8 @@ export interface paths {
         /** Points Of Interest */
         get: operations["points_of_interest"];
         put?: never;
-        post?: never;
+        /** Create Place */
+        post: operations["create_place"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1001,6 +1006,41 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/geo/sectors/{sector_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Sector */
+        patch: operations["update_sector"];
+        trace?: never;
+    };
+    "/api/v1/geo/points-of-interest/{place_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Place */
+        delete: operations["delete_place"];
+        options?: never;
+        head?: never;
+        /** Update Place */
+        patch: operations["update_place"];
         trace?: never;
     };
     "/api/v1/analytics/summary": {
@@ -1978,6 +2018,29 @@ export interface components {
              */
             new: string;
         };
+        /** PlaceCreate */
+        PlaceCreate: {
+            /** Name */
+            name: string;
+            kind: components["schemas"]["PlaceKind"];
+            /** Address */
+            address?: string | null;
+            location: components["schemas"]["Point"];
+        };
+        /**
+         * PlaceKind
+         * @enum {string}
+         */
+        PlaceKind: "municipal" | "health" | "school" | "community" | "other";
+        /** PlaceUpdate */
+        PlaceUpdate: {
+            /** Name */
+            name?: string | null;
+            kind?: components["schemas"]["PlaceKind"] | null;
+            /** Address */
+            address?: string | null;
+            location?: components["schemas"]["Point"] | null;
+        };
         /** Point */
         Point: {
             /** Lng */
@@ -2353,6 +2416,47 @@ export interface components {
             lng: number;
             /** Lat */
             lat: number;
+        };
+        /** SectorCreate */
+        SectorCreate: {
+            /** Name */
+            name: string;
+            /** Code */
+            code: string;
+            /** Boundary */
+            boundary: components["schemas"]["Point"][];
+        };
+        /** SectorSaved */
+        SectorSaved: {
+            /**
+             * Type
+             * @default Feature
+             * @constant
+             */
+            type: "Feature";
+            /** Id */
+            id: string;
+            /** Geometry */
+            geometry: {
+                [key: string]: unknown;
+            };
+            /** Properties */
+            properties: {
+                [key: string]: unknown;
+            };
+            /** Trimmed By */
+            trimmed_by: string[];
+        };
+        /** SectorUpdate */
+        SectorUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Code */
+            code?: string | null;
+            /** Boundary */
+            boundary?: components["schemas"]["Point"][] | null;
+            /** Is Active */
+            is_active?: boolean | null;
         };
         /** SessionOut */
         SessionOut: {
@@ -4638,6 +4742,39 @@ export interface operations {
             };
         };
     };
+    create_sector: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectorCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectorSaved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     incidents: {
         parameters: {
             query?: {
@@ -4696,6 +4833,39 @@ export interface operations {
             };
         };
     };
+    create_place: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Feature"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     density: {
         parameters: {
             query?: {
@@ -4747,6 +4917,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchResult"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_sector: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sector_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectorUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectorSaved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_place: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_place: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Feature"];
                 };
             };
             /** @description Validation Error */

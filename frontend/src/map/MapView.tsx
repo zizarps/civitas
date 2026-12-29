@@ -7,12 +7,13 @@ import {
   type ExpressionSpecification,
   type GeoJSONSource,
   type MapMouseEvent,
+  type MapTouchEvent,
   type StyleSpecification,
 } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { FeatureCollection, Resource } from '../api/types'
-import { boundsOf, type Bounds, type LngLat } from '../lib/geo'
+import { boundsOf, draftToGeoJson, middle, type Bounds, type Draft, type LngLat } from '../lib/geo'
 import { usePreferences, type Theme } from '../stores'
 import { installImages } from './images'
 import { paintDay, paintNight } from './base-map'
@@ -58,6 +59,9 @@ interface Props extends MapData {
   onPick?: (position: LngLat) => void
   picked?: LngLat | null
   measure?: LngLat[]
+  /** The outline of a sector, whose corners can be added, dragged and removed. */
+  draft?: Draft | null
+  onDraft?: (draft: Draft) => void
   focus?: { position: LngLat; at: number } | null
 }
 
@@ -123,6 +127,15 @@ const incidentIcon = (selected: string | null | undefined): ExpressionSpecificat
   ['case', ['==', ['get', 'id'], selected ?? ''], '|selected', '|'],
 ]
 
+/** Index of the point under the pointer, with some margin for fingers. */
+function pointAt(map: MapLibre, points: LngLat[], { x, y }: { x: number; y: number }) {
+  const reach = matchMedia('(pointer: coarse)').matches ? 20 : 9
+  return points.findLastIndex((point) => {
+    const screen = map.project(point)
+    return Math.hypot(screen.x - x, screen.y - y) <= reach
+  })
+}
+
 function addLayers(map: MapLibre) {
   const empty = { type: 'geojson' as const, data: EMPTY }
   map.addSource('sectors', empty)
@@ -131,6 +144,7 @@ function addLayers(map: MapLibre) {
   map.addSource('places', empty)
   map.addSource('units', empty)
   map.addSource('drawing', empty)
+  map.addSource('draft', empty)
   map.addSource('incidents', {
     ...empty,
     cluster: true,
@@ -224,6 +238,32 @@ function addLayers(map: MapLibre) {
     },
   })
   map.addLayer({
+    id: 'draft-area',
+    type: 'fill',
+    source: 'draft',
+    filter: ['==', ['geometry-type'], 'Polygon'],
+    paint: { 'fill-color': accent, 'fill-opacity': 0.18 },
+  })
+  map.addLayer({
+    id: 'draft-line',
+    type: 'line',
+    source: 'draft',
+    filter: ['==', ['geometry-type'], 'LineString'],
+    paint: { 'line-color': accent, 'line-width': 2.5 },
+  })
+  map.addLayer({
+    id: 'draft-points',
+    type: 'circle',
+    source: 'draft',
+    filter: ['==', ['geometry-type'], 'Point'],
+    paint: {
+      'circle-radius': ['case', ['has', 'corner'], 5, 3],
+      'circle-color': css('--panel'),
+      'circle-stroke-width': ['case', ['has', 'corner'], 2.5, 1.5],
+      'circle-stroke-color': accent,
+    },
+  })
+  map.addLayer({
     id: 'drawing-line',
     type: 'line',
     source: 'drawing',
@@ -250,12 +290,34 @@ export function MapView(props: Props) {
   const [ready, setReady] = useState(0)
   const [baseFailed, setBaseFailed] = useState(false)
   const theme = usePreferences((state) => state.theme)
-  const { incidents, sectors, places, density, units, picked, measure, selectedId, focus, bounds } =
-    props
+  const {
+    incidents,
+    sectors,
+    places,
+    density,
+    units,
+    picked,
+    measure,
+    draft,
+    selectedId,
+    focus,
+    bounds,
+  } = props
+  const setData = (source: string, data: GeoJSON.FeatureCollection) =>
+    void mapRef.current?.getSource<GeoJSONSource>(source)?.setData(data)
 
   const click = useEffectEvent((map: MapLibre, event: MapMouseEvent) => {
     if (props.onPick) {
       props.onPick([event.lngLat.lng, event.lngLat.lat])
+      return
+    }
+    if (props.draft) {
+      const { ring, closed } = props.draft
+      if (closed) return
+      const corner = pointAt(map, ring, event.point)
+      if (corner === -1)
+        props.onDraft?.({ ring: [...ring, [event.lngLat.lng, event.lngLat.lat]], closed })
+      else if (corner === 0 && ring.length > 2) props.onDraft?.({ ring, closed: true })
       return
     }
     const [feature] = map.queryRenderedFeatures(event.point, {
@@ -270,6 +332,53 @@ export function MapView(props: Props) {
         .getSource<GeoJSONSource>('incidents')
         ?.getClusterExpansionZoom(properties.cluster_id)
         .then((zoom) => map.easeTo({ center: event.lngLat, zoom: zoom + 0.3 }))
+  })
+
+  const doubleClick = useEffectEvent((map: MapLibre, event: MapMouseEvent) => {
+    if (!props.draft) return
+    event.preventDefault() // It would zoom.
+    const { ring, closed } = props.draft
+    const corner = pointAt(map, ring, event.point)
+    if (!closed && ring.length > 2) props.onDraft?.({ ring, closed: true })
+    else if (closed && corner !== -1 && ring.length > 3)
+      props.onDraft?.({ ring: ring.toSpliced(corner, 1), closed })
+  })
+
+  const grab = useEffectEvent((map: MapLibre, event: MapMouseEvent | MapTouchEvent) => {
+    if (!props.draft || ('points' in event && event.points.length > 1)) return
+    const { closed } = props.draft
+    let { ring } = props.draft
+    let corner = pointAt(map, ring, event.point)
+    let added: LngLat[] | null = null
+    if (corner === -1 && closed) {
+      const middles = ring.map((point, index) =>
+        middle(point, ring[(index + 1) % ring.length] as LngLat),
+      )
+      const side = pointAt(map, middles, event.point)
+      if (side === -1) return
+      corner = side + 1
+      added = ring.toSpliced(corner, 0, middles[side] as LngLat)
+    }
+    if (corner === -1) return
+    event.preventDefault() // The map would move instead of the corner.
+    let moved = false
+    const move = ({ lngLat }: MapMouseEvent | MapTouchEvent) => {
+      moved = true
+      ring = (added ?? ring).with(corner, [lngLat.lng, lngLat.lat])
+      setData('draft', draftToGeoJson({ ring, closed }))
+    }
+    map.on('mousemove', move)
+    map.on('touchmove', move)
+    // On the window, because the pointer may leave the map.
+    addEventListener(
+      'pointerup',
+      () => {
+        map.off('mousemove', move)
+        map.off('touchmove', move)
+        if (moved) props.onDraft?.({ ring, closed })
+      },
+      { once: true },
+    )
   })
 
   const createMap = useEffectEvent((element: HTMLDivElement) => {
@@ -311,6 +420,9 @@ export function MapView(props: Props) {
       map.setStyle(blankStyle(usePreferences.getState().theme))
     })
     map.on('click', (event) => click(map, event))
+    map.on('dblclick', (event) => doubleClick(map, event))
+    map.on('mousedown', (event) => grab(map, event))
+    map.on('touchstart', (event) => grab(map, event))
     const popup = new Popup({ closeButton: false, closeOnClick: false, offset: 14 })
     const describe: Record<string, (value: Record<string, unknown>) => string> = {
       incidents: (value) => `${String(value.category)}. ${String(value.address ?? value.code)}`,
@@ -344,8 +456,6 @@ export function MapView(props: Props) {
     mapRef.current?.setStyle(baseFailed ? blankStyle(theme) : STYLES[theme], { diff: false })
   }, [theme, baseFailed])
 
-  const setData = (source: string, data: GeoJSON.FeatureCollection) =>
-    void mapRef.current?.getSource<GeoJSONSource>(source)?.setData(data)
   useEffect(() => setData('incidents', asGeoJson(incidents)), [ready, incidents])
   useEffect(() => {
     setData('sectors', asGeoJson(sectors))
@@ -360,6 +470,7 @@ export function MapView(props: Props) {
     if (ready && map?.getLayer('incidents'))
       map.setLayoutProperty('incidents', 'icon-image', incidentIcon(selectedId))
   }, [ready, selectedId])
+  useEffect(() => setData('draft', draftToGeoJson(draft)), [ready, draft])
   const showWhole = useEffectEvent((area: Bounds) => {
     if (!focus)
       mapRef.current?.fitBounds(area, {
@@ -386,7 +497,7 @@ export function MapView(props: Props) {
         role="region"
         aria-label={props.label}
         data-ready={ready > 0}
-        className={`size-full ${props.onPick ? '[&_canvas]:cursor-crosshair!' : ''}`}
+        className={`size-full ${props.onPick || (draft && !draft.closed) ? '[&_canvas]:cursor-crosshair!' : ''}`}
       />
       {baseFailed && (
         <p className="absolute bottom-10 left-2 rounded-sm bg-panel px-2 py-1 text-[13px] text-muted">

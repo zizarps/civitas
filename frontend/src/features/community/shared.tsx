@@ -3,7 +3,6 @@ import { api, type Params } from '../../api/client'
 import type { CommunityOrganization, Department, RequestStatus } from '../../api/types'
 import { requestStatusLabel } from '../../lib/labels'
 import { useLive } from '../../stores'
-import { useSectors } from '../incidents/queries'
 
 /** Everything here shares one root key: a live change refreshes the whole module. */
 export function useCommunity<T>(path: string, params: Params = {}) {
@@ -39,24 +38,6 @@ interface SelectProps {
   onChange: (value: string) => void
   required?: boolean
   'aria-label'?: string
-}
-
-export function SectorSelect({
-  onChange,
-  empty = 'Sin sector',
-  ...rest
-}: SelectProps & { empty?: string }) {
-  const sectors = useSectors()
-  return (
-    <select className="field" {...rest} onChange={(event) => onChange(event.target.value)}>
-      <option value="">{empty}</option>
-      {sectors.data?.features.map((item) => (
-        <option key={item.id} value={item.id}>
-          {String(item.properties.name)}
-        </option>
-      ))}
-    </select>
-  )
 }
 
 export function DepartmentSelect({

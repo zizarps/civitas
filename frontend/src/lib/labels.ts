@@ -7,6 +7,7 @@ import type {
   IncidentSource,
   IncidentStatus,
   LogKind,
+  PlaceKind,
   NotificationKind,
   Priority,
   ResourceKind,
@@ -220,6 +221,14 @@ export function describeEvent(kind: string, details: Record<string, unknown>): s
   }
 }
 
+export const placeKindLabel: Record<PlaceKind, string> = {
+  municipal: 'Municipal',
+  health: 'Salud',
+  school: 'Educación',
+  community: 'Comunidad',
+  other: 'Otro',
+}
+
 /** An action missing here is shown with its internal name, never hidden. */
 export const auditActionLabel: Record<string, string> = {
   'auth.login': 'Inició sesión',
@@ -245,9 +254,14 @@ export const auditActionLabel: Record<string, string> = {
   'incident.exported': 'Exportó incidentes',
   'incident.attachment_added': 'Agregó un archivo',
   'incident.attachment_read': 'Descargó un archivo',
+  'place.created': 'Agregó un lugar',
+  'place.updated': 'Cambió un lugar',
+  'place.deleted': 'Eliminó un lugar',
   'platform.organization_entered': 'Entró a una organización',
   'resource.created': 'Agregó un recurso',
   'resource.updated': 'Cambió un recurso',
+  'sector.created': 'Dibujó un sector',
+  'sector.updated': 'Cambió un sector',
   'session.revoked': 'Cerró la sesión de otra persona',
   'shift.created': 'Creó un turno',
   'shift.updated': 'Cambió un turno',
