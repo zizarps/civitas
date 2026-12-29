@@ -108,44 +108,42 @@ function HourGrid({ cells }: { cells: Summary['by_hour'] }) {
   const max = Math.max(1, ...cells.map((cell) => cell.total))
   const lookup = new Map(cells.map((cell) => [`${cell.weekday}-${cell.hour}`, cell.total]))
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] table-fixed border-separate border-spacing-0.5 text-center text-[13px]">
-        <thead>
-          <tr>
-            <th className="w-20 text-left font-normal text-muted">Hora</th>
-            {Array.from({ length: 24 }, (_, hour) => (
-              <th key={hour} className="font-normal text-muted">
-                {hour}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {WEEKDAYS.map((name, index) => (
-            <tr key={name}>
-              <th className="text-left font-normal text-muted">{name}</th>
-              {Array.from({ length: 24 }, (_, hour) => {
-                const total = lookup.get(`${index + 1}-${hour}`) ?? 0
-                return (
-                  <td
-                    key={hour}
-                    title={`${name} a las ${hour}:00, ${total} incidentes`}
-                    className="h-7 rounded-xs"
-                    style={{
-                      background: total
-                        ? `rgb(var(--heat) / ${0.12 + (total / max) * 0.58})`
-                        : 'var(--raised)',
-                    }}
-                  >
-                    {total || ''}
-                  </td>
-                )
-              })}
-            </tr>
+    <table className="w-full min-w-[640px] table-fixed border-separate border-spacing-0.5 text-center text-[13px]">
+      <thead>
+        <tr>
+          <th className="w-20 text-left font-normal text-muted">Hora</th>
+          {Array.from({ length: 24 }, (_, hour) => (
+            <th key={hour} className="font-normal text-muted">
+              {hour}
+            </th>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </tr>
+      </thead>
+      <tbody>
+        {WEEKDAYS.map((name, index) => (
+          <tr key={name}>
+            <th className="text-left font-normal text-muted">{name}</th>
+            {Array.from({ length: 24 }, (_, hour) => {
+              const total = lookup.get(`${index + 1}-${hour}`) ?? 0
+              return (
+                <td
+                  key={hour}
+                  title={`${name} a las ${hour}:00, ${total} incidentes`}
+                  className="h-7 rounded-xs"
+                  style={{
+                    background: total
+                      ? `rgb(var(--heat) / ${0.12 + (total / max) * 0.48})`
+                      : 'var(--raised)',
+                  }}
+                >
+                  {total || ''}
+                </td>
+              )
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }
 

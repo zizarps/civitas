@@ -28,6 +28,7 @@ This project follows [Semantic Versioning](https://semver.org) and the [Keep a C
 - The permission table left out the community module
 - Copying a code failed without a message where the browser has no clipboard access
 - The notification list ran off the screen on phones
+- Low contrast in the busiest hour of the statistics grid, dark theme
 
 ### Upgrading
 
