@@ -21,7 +21,7 @@ Los equipos municipales de seguridad en Chile reciben llamadas, envían patrulla
 - **Comunidad.** Solicitudes vecinales con derivación a departamentos municipales, compromisos con fecha límite, reuniones, satisfacción y problemas de infraestructura que se repiten.
 - **Estadísticas.** Comparación entre periodos, medianas de tiempos de respuesta y carga por día y hora. Cualquier periodo se descarga como informe PDF.
 - **Administración.** Municipios, cuentas, ocho roles, categorías, sectores y lugares dibujados en el mapa, sesiones abiertas y auditoría.
-- **Notificaciones.** En vivo, con bandeja y preferencias por persona.
+- **Notificaciones.** En vivo, con bandeja, y por correo para quien lo pida. Cada persona elige qué recibe.
 
 No perfila personas, no reconoce rostros ni predice delitos de individuos. No se aceptarán contribuciones que agreguen esas funciones.
 
@@ -57,7 +57,7 @@ La guía para trabajar sin contenedores está en [docs/development.md](docs/deve
 
 ## Estado
 
-Versión 0.7.0. El correo aún no está construido: ver la [hoja de ruta](ROADMAP.md).
+Versión 0.8.0. Lo que viene está en la [hoja de ruta](ROADMAP.md).
 
 [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Cambios](CHANGELOG.md) · [Licencia MIT](LICENSE)
 

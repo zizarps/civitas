@@ -3,7 +3,7 @@
  "info": {
   "title": "CIVITAS API",
   "description": "Municipal public safety and community operations management.",
-  "version": "0.7.0"
+  "version": "0.8.0"
  },
  "paths": {
   "/api/v1/meta": {

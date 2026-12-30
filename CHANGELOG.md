@@ -2,6 +2,23 @@
 
 This project follows [Semantic Versioning](https://semver.org) and the [Keep a Changelog](https://keepachangelog.com) format.
 
+## [0.8.0] - 2026-12-29
+
+### Added
+
+- Notifications by email, for the kinds each person chooses. They start off, and carry a link instead of the address and notes of the incident
+- Emails wait and are retried when the mail server is down
+- `python -m app.cli send-test-email` checks the mail settings
+
+### Changed
+
+- `PUT /notifications/preferences` also needs the list `email`
+
+### Upgrading
+
+- Run the migrations. Docker Compose does it on start.
+- To send email, set `SMTP_HOST`, `MAIL_FROM` and the rest of the mail settings in `.env`. Without them everything works as before.
+
 ## [0.7.0] - 2026-12-29
 
 ### Added

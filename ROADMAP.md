@@ -15,7 +15,6 @@ Each phase ends with something that runs and is tested.
 
 ## Next
 
-- Email notifications
 - Position intake from GPS devices, with a documented protocol
 - Names of incident states configurable by municipality
 - Two-factor authentication
