@@ -4,44 +4,93 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api } from '../api/client'
 import { useSession } from '../api/session'
-import type { Inbox, NotificationKind } from '../api/types'
+import type { Inbox, NotificationKind, NotificationPreferences } from '../api/types'
 import { Button, Empty, ErrorNote, Skeletons } from '../components/ui'
 import { notificationKindLabel } from '../lib/labels'
 import { formatDateTime } from '../lib/time'
 
 function Preferences() {
+  const { me } = useSession()
   const client = useQueryClient()
   const key = ['notification-preferences']
   const preferences = useQuery({
     queryKey: key,
-    queryFn: () => api<{ muted: NotificationKind[] }>('/notifications/preferences'),
+    queryFn: () => api<NotificationPreferences>('/notifications/preferences'),
   })
   const save = useMutation({
-    mutationFn: (muted: NotificationKind[]) =>
-      api('/notifications/preferences', { method: 'PUT', body: { muted } }),
+    mutationFn: (body: { muted: NotificationKind[]; email: NotificationKind[] }) =>
+      api('/notifications/preferences', { method: 'PUT', body }),
     onSettled: () => client.invalidateQueries({ queryKey: key }),
   })
-  const muted = save.isPending ? save.variables : (preferences.data?.muted ?? [])
+  if (!preferences.data) return <ErrorNote error={preferences.error} />
+  const { muted, email } = save.isPending ? save.variables : preferences.data
+  const byEmail = preferences.data.email_available
+  const toggle = (list: NotificationKind[], kind: NotificationKind) =>
+    list.includes(kind) ? list.filter((item) => item !== kind) : [...list, kind]
   return (
-    <fieldset className="border-t border-line p-3" disabled={!preferences.data}>
-      <legend className="float-left mb-1 font-medium">Recibir avisos de</legend>
-      {(Object.keys(notificationKindLabel) as NotificationKind[]).map((kind) => (
-        <label key={kind} className="clear-both flex items-center gap-2 py-0.5">
-          <input
-            type="checkbox"
-            className="accent-accent"
-            checked={!muted.includes(kind)}
-            onChange={(event) =>
-              save.mutate(
-                event.target.checked ? muted.filter((item) => item !== kind) : [...muted, kind],
-              )
-            }
-          />
-          {notificationKindLabel[kind]}
-        </label>
-      ))}
+    <div className="border-t border-line p-3">
+      <table className="w-full">
+        <thead>
+          <tr>
+            <th scope="col" className="pb-1 text-left font-medium">
+              Recibir avisos de
+            </th>
+            <th scope="col" className={byEmail ? 'w-16 pb-1 font-normal text-muted' : 'sr-only'}>
+              Aquí
+            </th>
+            {byEmail && (
+              <th scope="col" className="w-16 pb-1 font-normal text-muted">
+                Correo
+              </th>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {(Object.keys(notificationKindLabel) as NotificationKind[]).map((kind) => {
+            const label = notificationKindLabel[kind]
+            const shown = !muted.includes(kind)
+            return (
+              <tr key={kind}>
+                <th scope="row" className="py-0.5 text-left font-normal">
+                  {label}
+                </th>
+                <td className="text-center">
+                  <label className="block cursor-pointer py-1">
+                    <input
+                      type="checkbox"
+                      className="accent-accent"
+                      aria-label={`${label}, aquí`}
+                      checked={shown}
+                      onChange={() => save.mutate({ muted: toggle(muted, kind), email })}
+                    />
+                  </label>
+                </td>
+                {byEmail && (
+                  <td className="text-center">
+                    <label className="block cursor-pointer py-1">
+                      <input
+                        type="checkbox"
+                        className="accent-accent"
+                        aria-label={`${label}, por correo`}
+                        disabled={!shown}
+                        checked={shown && email.includes(kind)}
+                        onChange={() => save.mutate({ muted, email: toggle(email, kind) })}
+                      />
+                    </label>
+                  </td>
+                )}
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+      {byEmail && (
+        <p className="mt-1 text-[13px] break-words text-muted">
+          Los correos llegan a {me.email}. Solo se envían para los avisos que también recibes aquí.
+        </p>
+      )}
       <ErrorNote error={save.error} />
-    </fieldset>
+    </div>
   )
 }
 

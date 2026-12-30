@@ -30,6 +30,22 @@ test('each role sees only what it may use', async ({ page }) => {
   await expect(page.locator('tbody tr').first()).toBeVisible()
 })
 
+test('each person chooses their notifications, and the demo offers no email', async ({ page }) => {
+  await enterAs(page, 'Supervisor')
+  const bell = page.getByRole('button', { name: /^Notificaciones/ })
+  const closures = page.getByRole('checkbox', { name: 'Cierre de incidentes a mi cargo, aquí' })
+  const saved = () =>
+    page.waitForResponse((r) => r.url().endsWith('/preferences') && r.request().method() === 'PUT')
+  await bell.click()
+  await expect(closures).toBeChecked()
+  await Promise.all([saved(), closures.click()])
+  await page.reload()
+  await bell.click()
+  await expect(closures).not.toBeChecked()
+  await expect(page.getByRole('checkbox', { name: /por correo/ })).toHaveCount(0)
+  await Promise.all([saved(), closures.click()])
+})
+
 test('a municipality sees its settings, which the demo does not change', async ({ page }) => {
   await enterAs(page, 'Administrador municipal')
   await openModule(page, 'Administración')
