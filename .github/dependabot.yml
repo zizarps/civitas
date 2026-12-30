@@ -1,6 +1,7 @@
 version: 2
 updates:
-  - { package-ecosystem: npm, directory: /frontend, schedule: { interval: monthly }, groups: { npm: { patterns: ["*"], update-types: [minor, patch] } } }
+  # typescript-eslint does not support TypeScript 7 yet.
+  - { package-ecosystem: npm, directory: /frontend, schedule: { interval: monthly }, groups: { npm: { patterns: ["*"], update-types: [minor, patch] } }, ignore: [{ dependency-name: typescript, update-types: ["version-update:semver-major"] }] }
   - { package-ecosystem: pip, directory: /backend, schedule: { interval: monthly }, groups: { pip: { patterns: ["*"], update-types: [minor, patch] } } }
   - { package-ecosystem: github-actions, directory: /, schedule: { interval: monthly } }
   - { package-ecosystem: docker, directory: /backend, schedule: { interval: monthly } }
