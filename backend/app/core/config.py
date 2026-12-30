@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal, Self
 
-from pydantic import field_validator, model_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -33,12 +33,33 @@ class Settings(BaseSettings):
     notification_retention_days: int = 90
     demo_reset_hours: int = 6
 
+    # Without a host, notifications stay in the application. Only the worker needs the password.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_security: Literal["starttls", "tls", "none"] = "starttls"
+    smtp_user: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    mail_from: str = ""
+
+    @property
+    def email_enabled(self) -> bool:
+        """Never in the demo: its accounts are public and their addresses do not exist."""
+        return bool(self.smtp_host) and not self.demo_mode
+
     @field_validator("allowed_origins", mode="before")
     @classmethod
     def split_origins(cls, value: object) -> object:
         if isinstance(value, str):
             return [item.strip().rstrip("/") for item in value.split(",") if item.strip()]
         return value
+
+    @model_validator(mode="after")
+    def check_email(self) -> Self:
+        if self.smtp_host and "@" not in self.mail_from:
+            raise ValueError("MAIL_FROM must be an address when SMTP_HOST is set")
+        if self.smtp_security == "none" and self.smtp_password.get_secret_value():
+            raise ValueError("SMTP_SECURITY=none would send the mail password in the clear")
+        return self
 
     @model_validator(mode="after")
     def refuse_unsafe_production(self) -> Self:

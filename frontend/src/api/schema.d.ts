@@ -2189,6 +2189,17 @@ export interface components {
         Preferences: {
             /** Muted */
             muted: components["schemas"]["NotificationKind"][];
+            /** Email */
+            email: components["schemas"]["NotificationKind"][];
+        };
+        /** PreferencesOut */
+        PreferencesOut: {
+            /** Muted */
+            muted: components["schemas"]["NotificationKind"][];
+            /** Email */
+            email: components["schemas"]["NotificationKind"][];
+            /** Email Available */
+            email_available: boolean;
         };
         /**
          * Priority
@@ -5406,7 +5417,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Preferences"];
+                    "application/json": components["schemas"]["PreferencesOut"];
                 };
             };
         };
@@ -5430,7 +5441,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Preferences"];
+                    "application/json": components["schemas"]["PreferencesOut"];
                 };
             };
             /** @description Validation Error */

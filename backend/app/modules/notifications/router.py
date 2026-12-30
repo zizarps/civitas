@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select, update
 
+from app.core.config import get_settings
 from app.core.context import CurrentContext
 from app.core.db import utcnow
 from app.core.schemas import Input, Paging, Schema, paging
@@ -31,6 +32,12 @@ class Inbox(Schema):
 
 class Preferences(Input):
     muted: list[NotificationKind]
+    email: list[NotificationKind]
+
+
+class PreferencesOut(Preferences):
+    # False when this installation has no mail server.
+    email_available: bool
 
 
 @router.get("")
@@ -73,15 +80,20 @@ async def mark_read(ctx: CurrentContext, notification_id: uuid.UUID | None = Non
 
 
 @router.get("/preferences")
-async def get_preferences(ctx: CurrentContext) -> Preferences:
-    return Preferences(muted=ctx.user.preferences.get("muted_notifications", []))
+async def get_preferences(ctx: CurrentContext) -> PreferencesOut:
+    return PreferencesOut(
+        muted=ctx.user.preferences.get("muted_notifications", []),
+        email=ctx.user.preferences.get("email_notifications", []),
+        email_available=get_settings().email_enabled,
+    )
 
 
 @router.put("/preferences")
-async def set_preferences(ctx: CurrentContext, body: Preferences) -> Preferences:
+async def set_preferences(ctx: CurrentContext, body: Preferences) -> PreferencesOut:
     ctx.user.preferences = {
         **ctx.user.preferences,
         "muted_notifications": [kind.value for kind in body.muted],
+        "email_notifications": [kind.value for kind in body.email],
     }
     await ctx.commit()
-    return body
+    return await get_preferences(ctx)

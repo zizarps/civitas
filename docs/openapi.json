@@ -4068,7 +4068,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/Preferences"
+         "$ref": "#/components/schemas/PreferencesOut"
         }
        }
       }
@@ -4097,7 +4097,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/Preferences"
+         "$ref": "#/components/schemas/PreferencesOut"
         }
        }
       }
@@ -7109,14 +7109,52 @@
       },
       "type": "array",
       "title": "Muted"
+     },
+     "email": {
+      "items": {
+       "$ref": "#/components/schemas/NotificationKind"
+      },
+      "type": "array",
+      "title": "Email"
      }
     },
     "additionalProperties": false,
     "type": "object",
     "required": [
-     "muted"
+     "muted",
+     "email"
     ],
     "title": "Preferences"
+   },
+   "PreferencesOut": {
+    "properties": {
+     "muted": {
+      "items": {
+       "$ref": "#/components/schemas/NotificationKind"
+      },
+      "type": "array",
+      "title": "Muted"
+     },
+     "email": {
+      "items": {
+       "$ref": "#/components/schemas/NotificationKind"
+      },
+      "type": "array",
+      "title": "Email"
+     },
+     "email_available": {
+      "type": "boolean",
+      "title": "Email Available"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "muted",
+     "email",
+     "email_available"
+    ],
+    "title": "PreferencesOut"
    },
    "Priority": {
     "type": "string",

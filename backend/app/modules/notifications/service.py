@@ -1,14 +1,26 @@
 import uuid
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
+from typing import Any
 
 from sqlalchemy import any_, literal, select
 
+from app.core.config import get_settings
 from app.core.context import Context
+from app.core.db import utcnow
 from app.core.events import Event, emit
 from app.core.permissions import Permission
 from app.modules.identity.models import Role, User
 from app.modules.incidents.models import Incident
 from app.modules.notifications.models import Notification, NotificationKind
+
+
+def is_muted(preferences: Mapping[str, Any], kind: NotificationKind) -> bool:
+    return kind in preferences.get("muted_notifications", [])
+
+
+def wants_email(preferences: Mapping[str, Any], kind: NotificationKind) -> bool:
+    """Email accompanies a notification, so muting the notification silences both."""
+    return kind in preferences.get("email_notifications", []) and not is_muted(preferences, kind)
 
 
 async def users_with(ctx: Context, permission: Permission) -> list[uuid.UUID]:
@@ -43,11 +55,10 @@ async def notify(
         )
     )
     recipients = [
-        user_id
-        for user_id, values in preferences.all()
-        if kind.value not in values.get("muted_notifications", [])
+        (user_id, values) for user_id, values in preferences.all() if not is_muted(values, kind)
     ]
-    for user_id in recipients:
+    email = get_settings().email_enabled
+    for user_id, values in recipients:
         ctx.db.add(
             Notification(
                 organization_id=ctx.org_id,
@@ -56,6 +67,7 @@ async def notify(
                 title=title,
                 body=body,
                 incident_id=incident.id if incident else None,
+                email_due_at=utcnow() if email and wants_email(values, kind) else None,
             )
         )
     if recipients:
@@ -64,6 +76,6 @@ async def notify(
             Event(
                 "notification.created",
                 {"title": title, "kind": kind.value},
-                user_ids=tuple(recipients),
+                user_ids=tuple(user_id for user_id, _ in recipients),
             ),
         )

@@ -13,6 +13,7 @@ from app.core.maintenance import owner_session
 from app.demo.seed import seed_demo
 from app.modules.audit.models import AuditLog
 from app.modules.identity.models import UserSession
+from app.modules.notifications.email import send_due
 from app.modules.notifications.models import Notification
 
 settings = get_settings()
@@ -31,6 +32,18 @@ celery.conf.update(
                 }
             }
             if settings.demo_mode
+            else {}
+        ),
+        **(
+            {
+                "emails": {
+                    "task": "civitas.send_emails",
+                    "schedule": timedelta(seconds=15),
+                    # While the mail server is slow, runs must not pile up.
+                    "options": {"expires": 15},
+                }
+            }
+            if settings.email_enabled
             else {}
         ),
     },
@@ -59,6 +72,11 @@ async def apply_retention() -> None:
 @celery.task(name="civitas.apply_retention")  # type: ignore[untyped-decorator]
 def retention_task() -> None:
     asyncio.run(apply_retention())
+
+
+@celery.task(name="civitas.send_emails")  # type: ignore[untyped-decorator]
+def send_emails_task() -> None:
+    asyncio.run(send_due())
 
 
 @celery.task(name="civitas.reset_demo")  # type: ignore[untyped-decorator]

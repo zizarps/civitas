@@ -16,6 +16,7 @@ from app.core.permissions import DEFAULT_ROLES, SUPERADMIN
 from app.core.security import hash_password
 from app.demo.seed import seed_demo
 from app.modules.identity.models import Organization, Role, User
+from app.modules.notifications.email import send_test
 
 
 async def sync_roles() -> None:
@@ -65,6 +66,16 @@ async def create_superadmin(email: str, name: str) -> None:
         await db.commit()
 
 
+def send_test_email(address: str) -> None:
+    if not get_settings().email_enabled:
+        raise SystemExit("Email is off: set SMTP_HOST, and DEMO_MODE=false.")
+    try:
+        send_test(address)
+    except OSError as error:
+        raise SystemExit(f"The mail server did not accept it: {error}") from error
+    print("Accepted by the mail server.")
+
+
 def export_openapi(path: Path) -> None:
     from app.main import app
 
@@ -81,6 +92,7 @@ def main() -> None:
     superadmin = commands.add_parser("create-superadmin")
     superadmin.add_argument("email")
     superadmin.add_argument("name")
+    commands.add_parser("send-test-email").add_argument("address")
     args = parser.parse_args()
     match args.command:
         case "bootstrap":
@@ -91,6 +103,8 @@ def main() -> None:
             export_openapi(args.path)
         case "create-superadmin":
             asyncio.run(create_superadmin(args.email, args.name))
+        case "send-test-email":
+            send_test_email(args.address)
 
 
 if __name__ == "__main__":

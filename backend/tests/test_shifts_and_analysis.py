@@ -82,7 +82,9 @@ async def test_overview_reports_live_state(town: Tenant):
     assert overview["staff_on_duty"] == 1
     inbox = (await supervisor.get("/notifications")).json()
     assert inbox["items"][0]["kind"] == "critical_incident"
-    await supervisor.put("/notifications/preferences", json={"muted": ["critical_incident"]})
+    await supervisor.put(
+        "/notifications/preferences", json={"muted": ["critical_incident"], "email": []}
+    )
     await supervisor.post("/notifications/read")
     await town.incident(priority="critical")
     assert (await supervisor.get("/notifications")).json()["unread"] == 0

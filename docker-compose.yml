@@ -16,6 +16,10 @@ x-backend: &backend
     REQUESTS_PER_MINUTE: ${REQUESTS_PER_MINUTE:-600}
     NOTIFICATION_RETENTION_DAYS: ${NOTIFICATION_RETENTION_DAYS:-90}
     DEMO_RESET_HOURS: ${DEMO_RESET_HOURS:-6}
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+    MAIL_FROM: ${MAIL_FROM:-}
   security_opt: ["no-new-privileges:true"]
 
 # Migrations, retention and demo resets need the owner role. The API never receives it.
@@ -75,6 +79,9 @@ services:
     environment:
       <<: *backend-env
       OWNER_DATABASE_URL: *owner-url
+      # Only the worker sends email.
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
     command: ["celery", "-A", "app.worker", "worker", "--beat", "--concurrency", "1", "--loglevel", "info"]
     depends_on:
       migrate: { condition: service_completed_successfully }
