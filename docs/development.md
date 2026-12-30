@@ -35,6 +35,8 @@ uvicorn app.main:app --port 8000 --reload
 python -m app.demo.simulator
 ```
 
+To see the emails, turn the demo off and run `python -m devtools.smtp_server`, which prints them instead of delivering them. Set `SMTP_HOST=127.0.0.1`, `SMTP_PORT=1025`, `SMTP_SECURITY=none` and `MAIL_FROM=avisos@municipio.example` for the API and for the worker, which needs a real Redis: `celery -A app.worker worker --beat`.
+
 ## Frontend
 
 ```sh

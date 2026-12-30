@@ -18,7 +18,7 @@ CIVITAS is a modular monolith: one API process, one database, one web applicatio
 | `community` | Requests and their history, commitments, meetings, organizations, departments |
 | `operations` | Overview, alerts, activity |
 | `analytics` | Summaries over incidents, and their report |
-| `notifications` | Inbox and preferences |
+| `notifications` | Inbox, preferences and emails |
 | `audit` | Append-only log |
 
 `backend/app/demo` contains the fictional organizations, the street networks they use and the simulator. It calls the same services as the API, so it cannot bypass a rule.
@@ -39,6 +39,10 @@ Creating a municipality adds its first administrator and, if wanted, the usual c
 ### Reports
 
 `app/core/pdf.py` holds the letterhead, type and tables of every PDF, written with ReportLab in a worker thread. Each module only describes its content in a `report.py`. Text from people is always escaped, because ReportLab reads markup that can load files. The API needs no browser or office suite to print.
+
+### Emails
+
+The notifications table is also the queue of emails: a notification and its pending email are saved together with the change they report. The worker sends what is due, so a mail server that is slow or down never holds a request ([ADR 0007](adr/0007-notification-emails.md)).
 
 ### Concurrency
 
